@@ -1,6 +1,7 @@
 {
   "tooltip": {
     "levelHeader": "Seviye {{current}} / {{max}}",
+    "bonusLevels": "Bonus seviyeler: +{{count}}",
     "unlock": "Kilidi aç",
     "outOfRange": "Menzil dışında",
     "share": "Bu yeteneğin bağlantısını paylaş",

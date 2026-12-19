@@ -1,6 +1,7 @@
 {
   "tooltip": {
     "levelHeader": "เลเวล {{current}} / {{max}}",
+    "bonusLevels": "เลเวลโบนัส: +{{count}}",
     "unlock": "ปลดล็อก",
     "outOfRange": "อยู่นอกระยะ",
     "share": "แชร์ลิงก์ไปยังสกิลนี้",

@@ -19,6 +19,7 @@ import {
 } from "@enshrouded/core";
 
 import type { NodeState } from "./art";
+import { bonusLevelsOf, type SkillBonuses } from "./bonus";
 import { PAN_MARGIN, TREE_TO_PX, getTreeLayout } from "./layout";
 import { cssString, nodeIdOf } from "./nodeDom";
 import { PanZoom, type FitSize, type PanZoomHandle } from "./PanZoom";
@@ -57,6 +58,10 @@ export type SkillTreeViewProps = {
   confirmRefund?: (request: RefundRequest) => boolean | Promise<boolean>;
   // Skill types to highlight, e.g. search matches.
   highlightedTypes?: readonly string[];
+  // Extra levels per node from outside the build (gear, say): "+N" on the
+  // node and a line in its tooltip. Display only: the selection, points and
+  // rules ignore them.
+  bonusLevels?: SkillBonuses;
   // Node to zoom in on at first, instead of the centered tree.
   initialFocusNodeId?: string;
   // Shows a share button in the tooltip that copies this URL.
@@ -80,7 +85,7 @@ const treeFitSize = (hx: number, hy: number): FitSize =>
 // The skill tree as SVG, with pan and zoom, node actions, tooltips and search
 // highlights. It fills its container, so give the container a size.
 export const SkillTreeView = forwardRef<SkillTreeViewHandle, SkillTreeViewProps>(function SkillTreeView(props, ref) {
-  const { selection, highlightedTypes, initialFocusNodeId, getNodeShareUrl, initialView = "center", tooltipStrategy, className, style } =
+  const { selection, highlightedTypes, bonusLevels, initialFocusNodeId, getNodeShareUrl, initialView = "center", tooltipStrategy, className, style } =
     props;
   const settings = useSkillTreeSettings();
   const { locale, assetBaseUrl } = settings;
@@ -242,6 +247,7 @@ export const SkillTreeView = forwardRef<SkillTreeViewHandle, SkillTreeViewProps>
                 id={id}
                 state={stateOf(id)}
                 level={selection[id] ?? 0}
+                bonus={bonusLevelsOf(bonusLevels?.[id]?.levels)}
                 searched={highlighted.has(layout.nodes[id].node.type)}
                 assetBaseUrl={assetBaseUrl}
                 scope={scope}
@@ -258,6 +264,7 @@ export const SkillTreeView = forwardRef<SkillTreeViewHandle, SkillTreeViewProps>
         cardFor={(nodeId) => ({
           state: stateOf(nodeId),
           level: selection[nodeId] ?? 0,
+          bonus: bonusLevels?.[nodeId],
           flash: flashNodeId === nodeId,
           locale,
           assetBaseUrl,

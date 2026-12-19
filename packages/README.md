@@ -309,8 +309,8 @@ export function BuildCards({ saved }: { saved: Record<string, number> }) {
 
 More props: `background` (`true`, the default, shows the planner's backdrop
 art; `false` a dark gradient; a string is any CSS background), `controls`
-(the buttons, default true), `highlightedTypes`, `confirmRefund`,
-`getNodeShareUrl`, `onModeChange`, `className` and `style`. Through a ref
+(the buttons, default true), `highlightedTypes`, `bonusLevels` (below),
+`confirmRefund`, `getNodeShareUrl`, `onModeChange`, `className` and `style`. Through a ref
 (`SkillTreeCardHandle`): `expand()`, `fullscreen()`, `close()`, plus the view's
 methods below. Fullscreen falls back to the overlay where the browser has no
 Fullscreen API.
@@ -355,6 +355,35 @@ export function Planner() {
 
 `onSelectionChange(next, change)` gets the new selection and what happened
 (`change.type` is `unlock`, `level-up`, `level-down` or `refund`).
+
+### Bonus levels
+
+`SkillTreeView` and `SkillTreeCard` (and its expanded overlay) take
+`bonusLevels`: extra levels per node that come from outside the build, such as
+gear. They are display only: the selection, points, unlock and refund rules
+and build codes ignore them.
+
+```tsx
+import type { SkillBonuses } from "@enshrouded/react";
+
+// Node ID -> { levels, sources? }. Keep the object stable between renders
+// (useMemo): the card is memoized, and only nodes whose bonus changed redraw.
+const bonusLevels: SkillBonuses = {
+  "2": { levels: 2, sources: [{ name: "Sky Specter Helmet", levels: 2 }] },
+  "12": { levels: 1 },
+};
+
+<SkillTreeCard selection={build.selection} bonusLevels={bonusLevels} />;
+```
+
+A node with a bonus draws a green "+N" after its level label ("2/3 +2", or
+"+2" alone on a single-level skill) and carries `data-bonus-level="N"` on its
+hit circle. The bonus shows on nodes that aren't unlocked yet too, dimmed like
+their "0/3". The tooltip adds a line under the level, "Bonus levels: +2"
+(`data-skill-bonus`), with each source as plain text, "Sky Specter Helmet +2"
+(`data-skill-bonus-source`); names are never read as HTML. Levels are whole
+numbers: fractions are rounded down, and zero, negative or non-numeric values
+show nothing. Skill descriptions keep the purchased level's values.
 
 ### Points, stats and search
 

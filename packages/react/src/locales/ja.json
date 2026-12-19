@@ -1,6 +1,7 @@
 {
   "tooltip": {
     "levelHeader": "レベル {{current}} / {{max}}",
+    "bonusLevels": "ボーナスレベル: +{{count}}",
     "unlock": "解除",
     "outOfRange": "範囲外",
     "share": "このスキルへのリンクを共有",

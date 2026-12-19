@@ -1,6 +1,7 @@
 {
   "tooltip": {
     "levelHeader": "Niveau {{current}} / {{max}}",
+    "bonusLevels": "Niveaux bonus : +{{count}}",
     "unlock": "Déverrouiller",
     "outOfRange": "Hors de portée",
     "share": "Partager un lien vers cette compétence",

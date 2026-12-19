@@ -15,6 +15,7 @@ import { createPortal } from "react-dom";
 import type { SkillChange, SkillSelection } from "@enshrouded/core";
 
 import { assetUrl } from "./art";
+import type { SkillBonuses } from "./bonus";
 import { CardControls, type CardAction } from "./CardControls";
 import { useSkillTreeSettings } from "./SkillTreeProvider";
 import { SkillTreeView, type RefundRequest, type SkillTreeViewHandle } from "./SkillTreeView";
@@ -53,6 +54,10 @@ export type SkillTreeCardProps = {
   readOnly?: boolean;
   confirmRefund?: (request: RefundRequest) => boolean | Promise<boolean>;
   highlightedTypes?: readonly string[];
+  // Extra levels per node from outside the build (gear, say), display only.
+  // Shown in the card and its expanded overlay. Keep the object stable
+  // between renders: the card is memoized.
+  bonusLevels?: SkillBonuses;
   getNodeShareUrl?: (nodeId: string) => string;
   // The zoom, expand and fullscreen buttons. Default true.
   controls?: boolean;
@@ -106,6 +111,7 @@ const SkillTreeCardBase = forwardRef<SkillTreeCardHandle, SkillTreeCardProps>(fu
     readOnly = false,
     confirmRefund,
     highlightedTypes,
+    bonusLevels,
     getNodeShareUrl,
     controls = true,
     background = true,
@@ -254,6 +260,7 @@ const SkillTreeCardBase = forwardRef<SkillTreeCardHandle, SkillTreeCardProps>(fu
     onSelectionChange: editable,
     confirmRefund,
     highlightedTypes,
+    bonusLevels,
     getNodeShareUrl,
     initialView: "fit" as const,
     tooltipStrategy: "fixed" as const,

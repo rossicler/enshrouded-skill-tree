@@ -15,28 +15,38 @@ import {
   useSkillBuild,
   useSkillSearch,
   useStats,
+  type SkillBonuses,
   type SkillTreeCardHandle,
 } from "@enshrouded/react";
 
 import { SKILL_TREE_ASSETS } from "@/constants/assets";
 
 // A page of skill tree cards from @enshrouded/react at a few sizes, editable
-// and read-only, plus a card wired to the points panel, stats and search
-// through the package's hooks: a demo of embedding the tree in another page,
-// and the page the card's browser tests run against. Not linked from the
-// planner.
+// and read-only, one with bonus levels, plus a card wired to the points
+// panel, stats and search through the package's hooks: a demo of embedding
+// the tree in another page, and the page the card's browser tests run
+// against. Not linked from the planner.
 
 const SAMPLE_BUILD: SkillSelection = { "2": 3, "1": 1, "17": 1 };
+
+// Extra levels from outside the build, as gear would grant them: on a
+// multi-level skill, a single-level one and one not unlocked yet.
+const SAMPLE_BONUSES: SkillBonuses = {
+  "2": { levels: 2, sources: [{ name: "Sky Specter Helmet", levels: 1 }, { name: "Ring of the Wanderer", levels: 1 }] },
+  "17": { levels: 1, sources: [{ name: "Sky Specter Helmet", levels: 1 }] },
+  "12": { levels: 1 },
+};
 
 type DemoCardProps = {
   id: string;
   size?: number;
   initial?: SkillSelection;
   readOnly?: boolean;
+  bonusLevels?: SkillBonuses;
   caption: string;
 };
 
-const DemoCard = ({ id, size, initial, readOnly = false, caption }: DemoCardProps) => {
+const DemoCard = ({ id, size, initial, readOnly = false, bonusLevels, caption }: DemoCardProps) => {
   const build = useSkillBuild(initial);
   const count = Object.keys(build.selection).length;
   return (
@@ -47,6 +57,7 @@ const DemoCard = ({ id, size, initial, readOnly = false, caption }: DemoCardProp
           selection={build.selection}
           onSelectionChange={build.onSelectionChange}
           readOnly={readOnly}
+          bonusLevels={bonusLevels}
           label={`${caption} (${id})`}
           className="rounded-sm border border-white/15"
         />
@@ -156,7 +167,8 @@ export default function CardDemo() {
               <p className="text-white/70">
                 The skill tree as a card for other pages. Drag to pan. Click a card, then use the wheel to zoom, or hold
                 Ctrl. Click a skill to unlock it and right-click to refund it (on touch screens: double tap and long
-                press). The buttons zoom, expand the card over the page, or show it fullscreen. The last card is wired
+                press). The buttons zoom, expand the card over the page, or show it fullscreen. The bonus card shows extra
+                levels from outside the build, such as gear. The last card is wired
                 to the points panel, stats and search through the package's hooks.
               </p>
             </header>
@@ -172,6 +184,9 @@ export default function CardDemo() {
             <Section title="Read-only">
               <DemoCard id="ro" initial={SAMPLE_BUILD} readOnly caption="Default size" />
               <DemoCard id="ro280" size={280} initial={SAMPLE_BUILD} readOnly caption="280 px" />
+            </Section>
+            <Section title="Bonus levels">
+              <DemoCard id="bonus" size={360} initial={SAMPLE_BUILD} bonusLevels={SAMPLE_BONUSES} caption="Levels from gear" />
             </Section>
             <Section title="With points, stats and search">
               <WiredDemo locale={locale} />

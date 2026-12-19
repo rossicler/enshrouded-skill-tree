@@ -285,3 +285,35 @@ for (const size of [280, 360, 600]) {
     expect(await distanceIn(c, SINGLE_BASE, MULTI_BASE)).toBeCloseTo(fitted, 0);
   });
 }
+
+test("a card shows bonus levels on nodes and in tooltips, display only", async ({ page }) => {
+  const c = card(page, "bonus");
+  await c.scrollIntoViewIfNeeded();
+  await waitForStableCard(c);
+  const bonuses = (scope: typeof c) =>
+    scope
+      .locator("[data-node-id][data-bonus-level]")
+      .evaluateAll((els) => Object.fromEntries(els.map((el) => [el.getAttribute("data-node-id")!, el.getAttribute("data-bonus-level")])));
+  expect(await bonuses(c)).toEqual({ [MULTI_BASE]: "2", [SINGLE_BASE]: "1", "12": "1" });
+  expect(await bonuses(card(page, "b"))).toEqual({});
+
+  // The build, its levels and its points are the same as without bonuses.
+  expect(await levelsIn(c)).toEqual(SAMPLE_BUILD);
+  await expect(page.locator('[data-demo-count="bonus"]')).toHaveText(await page.locator('[data-demo-count="b"]').innerText());
+  await inCard(c, MULTI_BASE).click({ button: "right" });
+  await expect(inCard(c, MULTI_BASE)).toHaveAttribute("data-level", String(SAMPLE_BUILD[MULTI_BASE] - 1));
+  await expect(inCard(c, MULTI_BASE)).toHaveAttribute("data-bonus-level", "2");
+
+  await inCard(c, MULTI_BASE).hover();
+  const bonus = c.locator(`[data-skill-tooltip="${MULTI_BASE}"] [data-skill-bonus]`);
+  await expect(bonus).toBeVisible();
+  await expect(bonus).toHaveAttribute("data-skill-bonus", "2");
+  await expect(bonus).toContainText("Bonus levels: +2");
+  await expect(bonus.locator("[data-skill-bonus-source]")).toHaveText(["Sky Specter Helmet +1", "Ring of the Wanderer +1"]);
+
+  // The expanded overlay shows them too.
+  await action(c, "expand").click();
+  const o = overlay(page);
+  await expect(inCard(o, MULTI_BASE)).toHaveAttribute("data-bonus-level", "2");
+  expect(await bonuses(o)).toEqual({ [MULTI_BASE]: "2", [SINGLE_BASE]: "1", "12": "1" });
+});

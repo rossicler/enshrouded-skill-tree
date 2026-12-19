@@ -1,6 +1,7 @@
 {
   "tooltip": {
     "levelHeader": "Level {{current}} / {{max}}",
+    "bonusLevels": "Bonus levels: +{{count}}",
     "unlock": "Unlock",
     "outOfRange": "Out of range",
     "share": "Share link to this skill",

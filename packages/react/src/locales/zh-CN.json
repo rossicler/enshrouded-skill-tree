@@ -1,6 +1,7 @@
 {
   "tooltip": {
     "levelHeader": "等级 {{current}} / {{max}}",
+    "bonusLevels": "额外等级：+{{count}}",
     "unlock": "解锁",
     "outOfRange": "不在范围内",
     "share": "分享此技能的链接",

@@ -1,6 +1,7 @@
 {
   "tooltip": {
     "levelHeader": "Stufe {{current}} / {{max}}",
+    "bonusLevels": "Bonusstufen: +{{count}}",
     "unlock": "Freischalten",
     "outOfRange": "Nicht in Reichweite",
     "share": "Link zu dieser Fähigkeit teilen",

@@ -11,6 +11,7 @@ export { SkillTreeView } from "./SkillTreeView";
 export type { SkillTreeViewProps, SkillTreeViewHandle, RefundRequest } from "./SkillTreeView";
 export { SkillTreeCard, DEFAULT_CARD_SIZE } from "./SkillTreeCard";
 export type { SkillTreeCardProps, SkillTreeCardHandle, SkillTreeCardMode } from "./SkillTreeCard";
+export type { SkillBonus, SkillBonuses, SkillBonusSource } from "./bonus";
 export { useSkillBuild } from "./useSkillBuild";
 export { getNodeArt, assetUrl } from "./art";
 export type { NodeArt, NodeState } from "./art";

@@ -1,6 +1,7 @@
 {
   "tooltip": {
     "levelHeader": "Nível {{current}} / {{max}}",
+    "bonusLevels": "Níveis bônus: +{{count}}",
     "unlock": "Desbloquear",
     "outOfRange": "Fora de alcance",
     "share": "Compartilhar o link desta habilidade",

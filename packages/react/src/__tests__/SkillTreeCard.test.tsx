@@ -91,6 +91,16 @@ describe("SkillTreeCard", () => {
     expect(document.activeElement).toBe(card);
   });
 
+  it("shows bonus levels in the card and its expanded overlay", () => {
+    const bonusLevels = { [SINGLE_BASE]: { levels: 2 } };
+    const { container } = render(<SkillTreeCard selection={{ [SINGLE_BASE]: 1 }} bonusLevels={bonusLevels} />);
+    const card = container.querySelector<HTMLElement>("[data-skill-tree-card]")!;
+    expect(card.querySelector(`[data-node-id="${SINGLE_BASE}"]`)!.getAttribute("data-bonus-level")).toBe("2");
+    act(() => void fireEvent.click(card.querySelector('[data-card-action="expand"]')!));
+    const overlay = document.querySelector("[data-skill-tree-card-overlay]")!;
+    expect(overlay.querySelector(`[data-node-id="${SINGLE_BASE}"]`)!.getAttribute("data-bonus-level")).toBe("2");
+  });
+
   it("fullscreen falls back to the overlay where the browser has none", () => {
     // jsdom has no Fullscreen API, like iOS Safari for anything but video.
     const { container } = render(<SkillTreeCard selection={{}} />);

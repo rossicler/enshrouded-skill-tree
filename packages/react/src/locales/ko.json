@@ -1,6 +1,7 @@
 {
   "tooltip": {
     "levelHeader": "레벨 {{current}} / {{max}}",
+    "bonusLevels": "보너스 레벨: +{{count}}",
     "unlock": "잠금 해제",
     "outOfRange": "범위 밖",
     "share": "이 스킬 링크 공유",

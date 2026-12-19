@@ -1,6 +1,7 @@
 {
   "tooltip": {
     "levelHeader": "Рівень {{current}} / {{max}}",
+    "bonusLevels": "Бонусні рівні: +{{count}}",
     "unlock": "Відкрити",
     "outOfRange": "Поза досяжністю",
     "share": "Поділитися посиланням на цю навичку",

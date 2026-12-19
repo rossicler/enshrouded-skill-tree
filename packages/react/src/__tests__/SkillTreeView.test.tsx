@@ -6,6 +6,7 @@ import { SkillNodes, getSelectableSkills, getSkillsToRemove, type SkillSelection
 
 import { SkillTreeProvider, type SkillTreeNotice } from "../SkillTreeProvider";
 import { SkillTreeView, type SkillTreeViewHandle, type SkillTreeViewProps } from "../SkillTreeView";
+import type { SkillBonuses } from "../bonus";
 import { getTreeLayout } from "../layout";
 
 // Count the renders that get past memo: the mocks wrap the real components'
@@ -55,12 +56,12 @@ afterEach(cleanup);
 
 // What a node and a link look like for a selection: exactly the props that
 // make them re-render.
-const nodeProps = (selection: SkillSelection, highlighted: string[] = []) => {
+const nodeProps = (selection: SkillSelection, highlighted: string[] = [], bonuses: SkillBonuses = {}) => {
   const selectable = new Set(getSelectableSkills(selection));
   return Object.fromEntries(
     Object.values(SkillNodes.nodes).map((n) => [
       n.id,
-      `${selection[n.id] != null ? "selected" : selectable.has(n.id) ? "selectable" : "locked"}/${selection[n.id] ?? 0}/${highlighted.includes(n.type)}`,
+      `${selection[n.id] != null ? "selected" : selectable.has(n.id) ? "selectable" : "locked"}/${selection[n.id] ?? 0}/${highlighted.includes(n.type)}/${bonuses[n.id]?.levels ?? 0}`,
     ])
   );
 };
@@ -161,6 +162,58 @@ describe("SkillTreeView", () => {
     rerender(<Host highlightedTypes={[type]} />);
     expect(renders.nodes).toEqual(Object.values(SkillNodes.nodes).filter((n) => n.type === type).map((n) => n.id));
     expect(nodeEl(container, "12").getAttribute("data-searched")).toBe("true");
+  });
+
+  it("re-renders only the nodes whose bonus changed", () => {
+    const first: SkillBonuses = { [MULTI_BASE]: { levels: 1 }, "12": { levels: 2 } };
+    const { container, rerender } = render(<Host initial={{ [MULTI_BASE]: 1 }} bonusLevels={first} />);
+    const before = nodeProps(current, [], first);
+
+    // A new object with one node's bonus changed: only that node re-renders.
+    renders.nodes.length = 0;
+    const second: SkillBonuses = { [MULTI_BASE]: { levels: 3 }, "12": { levels: 2 } };
+    rerender(<Host bonusLevels={second} />);
+    expect(renders.nodes).toEqual([MULTI_BASE]);
+    expect(changed(before, nodeProps(current, [], second))).toEqual([MULTI_BASE]);
+    expect(nodeEl(container, MULTI_BASE).getAttribute("data-bonus-level")).toBe("3");
+
+    // Removing a bonus re-renders that node alone too.
+    renders.nodes.length = 0;
+    rerender(<Host bonusLevels={{ [MULTI_BASE]: { levels: 3 } }} />);
+    expect(renders.nodes).toEqual(["12"]);
+    expect(nodeEl(container, "12").hasAttribute("data-bonus-level")).toBe(false);
+
+    // Display only: the selection and the level stay the build's.
+    expect(current).toEqual({ [MULTI_BASE]: 1 });
+    expect(nodeEl(container, MULTI_BASE).getAttribute("data-level")).toBe("1");
+  });
+
+  it("draws a node's bonus as +N next to its level", () => {
+    const maxLevel = Number(getTreeLayout().nodes[MULTI_BASE].maxLevel);
+    const bonuses: SkillBonuses = {
+      [MULTI_BASE]: { levels: 2, sources: [{ name: "Helmet", levels: 2 }] },
+      [SINGLE_BASE]: { levels: 1 },
+      [MULTI_BASE_CHILD]: { levels: 1 },
+      "12": { levels: 0 },
+      "13": { levels: Number.NaN },
+    };
+    const { container } = render(<Host initial={{ [MULTI_BASE]: 1 }} bonusLevels={bonuses} />);
+    const label = (id: string) => nodeEl(container, id).parentElement!.querySelector("text");
+
+    expect(nodeEl(container, MULTI_BASE).getAttribute("data-bonus-level")).toBe("2");
+    expect(label(MULTI_BASE)!.textContent).toBe(`1/${maxLevel}+2`);
+    expect(label(MULTI_BASE)!.querySelector("[data-node-bonus]")!.textContent).toBe("+2");
+    // A single-level skill has no level label: the bonus shows alone.
+    expect(label(SINGLE_BASE)!.textContent).toBe("+1");
+    // Not unlocked yet: shown, dimmed with the level label.
+    expect(nodeEl(container, MULTI_BASE_CHILD).getAttribute("data-state")).toBe("selectable");
+    expect(nodeEl(container, MULTI_BASE_CHILD).getAttribute("data-bonus-level")).toBe("1");
+    expect(label(MULTI_BASE_CHILD)!.getAttribute("fill-opacity")).toBe("0.7");
+    // No bonus, zero or nonsense: no hook and no "+".
+    for (const id of ["12", "13", "14"]) {
+      expect(nodeEl(container, id).hasAttribute("data-bonus-level")).toBe(false);
+      expect(nodeEl(container, id).parentElement!.querySelector("[data-node-bonus]")).toBeNull();
+    }
   });
 
   it("applies the planner rules: confirm before a cascade, hard cap, sounds", async () => {

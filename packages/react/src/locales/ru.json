@@ -1,6 +1,7 @@
 {
   "tooltip": {
     "levelHeader": "Уровень {{current}} / {{max}}",
+    "bonusLevels": "Бонусные уровни: +{{count}}",
     "unlock": "Открыть",
     "outOfRange": "Вне досягаемости",
     "share": "Поделиться ссылкой на этот навык",

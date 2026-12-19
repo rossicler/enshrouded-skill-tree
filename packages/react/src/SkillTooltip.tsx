@@ -3,6 +3,7 @@ import DOMPurify from "dompurify";
 import { SkillNodes, getMaxLevel, getSkillText, type SkillAction } from "@enshrouded/core";
 
 import { assetUrl, type NodeState } from "./art";
+import { BONUS_TOOLTIP_COLOR, bonusLevelsOf, type SkillBonus } from "./bonus";
 import { GameButton } from "./kit/GameButton";
 import { RuggedFilter } from "./kit/shared";
 import { uiText } from "./text";
@@ -29,6 +30,8 @@ export type SkillTooltipCardProps = {
   nodeId: string;
   state: NodeState;
   level: number;
+  // Extra levels from outside the build, listed under the level.
+  bonus?: SkillBonus;
   // The out-of-range label is flashing after a refused click.
   flash: boolean;
   locale: string;
@@ -54,6 +57,7 @@ export const SkillTooltipCard = ({
   nodeId,
   state,
   level,
+  bonus,
   flash,
   locale,
   assetBaseUrl,
@@ -79,6 +83,8 @@ export const SkillTooltipCard = ({
     </GameButton>
   );
   const selectable = state !== "locked";
+  const bonusLevels = bonusLevelsOf(bonus?.levels);
+  const bonusSources = (bonus?.sources ?? []).filter((source) => bonusLevelsOf(source.levels) > 0);
 
   return (
     <div className="relative max-w-sm min-w-[260px]" data-skill-tooltip={nodeId}>
@@ -113,6 +119,25 @@ export const SkillTooltipCard = ({
         {maxLevel > 1 && (
           <div className="text-xs text-[#e8d5a3]/80 font-semibold tracking-wide mt-0.5 mb-1">
             {t("tooltip.levelHeader", { current: level, max: maxLevel })}
+          </div>
+        )}
+        {bonusLevels > 0 && (
+          // Source names come from the host: plain text, never HTML.
+          <div
+            data-skill-bonus={bonusLevels}
+            className="text-xs font-semibold tracking-wide mt-0.5 mb-1 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
+            style={{ color: BONUS_TOOLTIP_COLOR }}
+          >
+            {t("tooltip.bonusLevels", { count: bonusLevels })}
+            {bonusSources.length > 0 && (
+              <ul className="mt-0.5 font-normal text-white/80">
+                {bonusSources.map((source, i) => (
+                  <li key={i} data-skill-bonus-source="">
+                    {String(source.name)} <span style={{ color: BONUS_TOOLTIP_COLOR }}>+{bonusLevelsOf(source.levels)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
         <div className="flex flex-col gap-1.5 text-sm text-white/90 leading-relaxed">

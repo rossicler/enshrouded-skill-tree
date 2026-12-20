@@ -23,7 +23,7 @@
       "description": [
         "Se hai una bacchetta nel tuo equipaggiamento, puoi eseguire un attacco speciale tenendo premuto <b>{{gameValue1}}</b> durante un salto.",
         "Spara un proiettile magico che infligge il <b>50%</b> di danni aggiuntivi con l'arma in un piccolo raggio d'azione.",
-        "<b>Costo:</b> {{gameValue2}} punti di vigore"
+        "<b>Costo:</b> {{gameValue2}} punti di mana"
       ]
     }
   },
@@ -366,7 +366,8 @@
     "game": {
       "name": "Colpo a catena",
       "description": [
-        "I colpi critici con un'arma magica colpiscono in modo casuale un altro nemico in un raggio di <b>15</b> metri, provocando <b>5 danni da folgorazione</b> per ogni punto di intelligenza. <br/>Il bersaglio iniziale può essere colpito due volte invece di indirizzare il secondo colpo verso un altro nemico."
+        "I colpi critici con bacchetta o bastone colpiscono in modo casuale un altro nemico in un raggio di <b>15</b> metri, infliggendo <b>5 danni da folgorazione</b> per ogni punto di intelligenza.",
+        "Il bersaglio iniziale può essere colpito due volte invece di indirizzare il secondo colpo verso un altro nemico."
       ]
     }
   },
@@ -391,8 +392,7 @@
     "game": {
       "name": "Contrattacco",
       "description": [
-        "Dopo aver subito danni, c'è un <b>{{gameValue1}}</b> di probabilità di infliggere <b>{{gameValue2}}</b> di quel danno all'attaccante come danno da <b>fuoco</b>.",
-        "Si tratta di un attacco magico che può attivare altre abilità."
+        "Dopo aver subito danni, c'è un <b>{{gameValue1}}</b> di probabilità di infliggere <b>{{gameValue2}}</b> di quel danno all'attaccante come danno da <b>fuoco</b>."
       ],
       "perLevelLabel": "Probabilità: <b>{{gamePerLevelValue1}}</b> e danno riflesso: <b>{{gamePerLevelValue2}}</b> per livello"
     }
@@ -542,7 +542,7 @@
     "game": {
       "name": "Attacco in schivata",
       "description": [
-        "Se hai equipaggiato un'arma da mischia, puoi eseguire un attacco evasivo premendo <b>{{gameValue1}}</b>, correndo verso il nemico e infliggendo il <b>50%</b> di danni aggiuntivi con l'arma.",
+        "Se hai equipaggiato un'arma da mischia, puoi eseguire un attacco evasivo premendo <b>{{gameValue1}}</b> mentre schivi.<br/>Correrai verso il nemico e infliggerai il <b>50%</b> di danni aggiuntivi con l'arma.",
         "<b>Costo:</b> {{gameValue2}} punti di vigore",
         "<b>Spezza guardia</b> <br/>Questo attacco speciale aumenta del doppio la <i>barra di stordimento</i> di un nemico quando viene colpito."
       ]
@@ -824,7 +824,7 @@
     "game": {
       "name": "Distruzione di massa",
       "description": [
-        "Un attacco critico con un'arma magica colpisce tutti i nemici entro <b>{{gameValue1}}</b> metri dal bersaglio per <b>2 danni da folgorazione</b> per punto intelligenza."
+        "Un attacco critico con bacchetta o bastone colpisce tutti i nemici entro <b>{{gameValue1}}</b> metri dal bersaglio infliggendo <b>2 danni da folgorazione</b> per punto intelligenza."
       ],
       "perLevelLabel": "Metri di raggio per livello: <b>{{gamePerLevelValue1}}</b>"
     }

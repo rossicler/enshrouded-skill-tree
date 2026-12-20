@@ -1,15 +1,15 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "provenance": {
-    "exportedAtUtc": "2026-10-16T04:45:27.3363848Z",
+    "exportedAtUtc": "2026-12-20T01:22:25.4410765Z",
     "sourceFileSha256": {
-      "enshrouded.exe": "4D6D43EA4A91E71C82D60B045DDE932179C99E32E40657EFE374688B2933589A",
-      "enshrouded.kfc": "13CA8DACE2DDC52E6F83800F6BBD70EF1B1ECC052ED2954EF147EEDE2B655EC9",
-      "enshrouded.kfc_resources": "790F0E312506ED8289C057A1DCDA82A5F883D6C43C221E20F680A991975F8FC4"
+      "enshrouded.exe": "598F0973A2BC5752F0E9CE1F70A5FCCBE1387F9B9A0A19100B8AA80DABDF21D6",
+      "enshrouded.kfc": "4C77A2A2B682A48D28D4979504FD829EFE1BB680243E2737ABE649B408A6CBC5",
+      "enshrouded.kfc_resources": "074174706D537846F302FA14747B53EB1DAFEA14B09740988F5914A711A1D288"
     },
     "parserRevision": "f201f7667ddd5d0d78f0a27368f2e7481b870618",
     "parserSha256": "131979A6B9BB4D6BE4DC7E97F2DD9DD5B16DBF283060A96A4B9178C28F2B017B",
-    "gameBuild": "1267041|^/game38/branches/release_1.0|2026-10-15T17:07:04.598331Z"
+    "gameBuild": "1321983|^/game38/branches/release_1.0|2026-12-08T14:44:10.957942Z"
   },
   "transform": {
     "center": {
@@ -3375,6 +3375,82 @@
     "ABSORB": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "partial",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Mana",
+            "guid": "9f15218b-a7d4-4589-8de1-d5ab745bf51a"
+          },
+          "operation": "Sub",
+          "change": "instant",
+          "target": "character",
+          "inputs": [
+            {
+              "runtime": "ForEachHitEvent.healthChange"
+            }
+          ],
+          "conditions": [
+            {
+              "node": "ForEachHitEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "IsSameEntity"
+            },
+            {
+              "node": "HasAttackCategory",
+              "settings": {
+                "contains": [
+                  "Magic"
+                ],
+                "matchAll": true
+              },
+              "inputs": [
+                {
+                  "runtime": "ForEachHitEvent.attackCategory"
+                }
+              ]
+            },
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "constant": 0
+                },
+                {
+                  "runtime": "ForEachHitEvent.healthChange"
+                }
+              ]
+            },
+            {
+              "node": "RandomBranchNode",
+              "inputs": [
+                {
+                  "config": 3726022082,
+                  "levels": [
+                    0.04,
+                    0.08,
+                    0.12
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "4%",
@@ -3410,6 +3486,24 @@
     "ADVANCED_NECROMANCY": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "MaxSkeletonSpellCount",
+            "guid": "b328d36c-9f7d-4a11-9fc9-453b1c69aedb"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "1",
@@ -3445,9 +3539,18 @@
     "AERIAL_WAND_ATTACK": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Use Item]",
-        "gameValue2": "25"
+        "gameValue2": "40"
       },
       "gameTextLocales": [
         "en",
@@ -3542,12 +3645,30 @@
       "description": [
         "When equipped with a Wand, you can perform a special attack by holding <b>{{gameValue1}}</b> during a jump.",
         "It fires a magical projectile that deals <b>50%</b> additional weapon damage in a small blast radius.",
-        "<b>Cost:</b> {{gameValue2}} Stamina"
+        "<b>Cost:</b> {{gameValue2}} Mana"
       ]
     },
     "AIRBORNE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "StaminaDepletionMod_Glider",
+            "guid": "7d8a4cf2-9439-4bb7-b04d-4553f481fd61"
+          },
+          "operation": "Sub",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.12,
+            0.24,
+            0.36
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "12%",
@@ -3583,6 +3704,12 @@
     "AIRBORNE_ARCHITECT": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Fly Mode]"
       },
@@ -3683,6 +3810,24 @@
     "ARACHNOID": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "StaminaDepletionMod_Climb",
+            "guid": "533f9fc9-316e-466e-95e7-b2a7be0658af"
+          },
+          "operation": "Sub",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.2,
+            0.4,
+            0.6
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "20%",
@@ -3718,6 +3863,12 @@
     "ARCANE_CONCENTRATION": {
       "cost": 5,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -3743,6 +3894,36 @@
     "ARCANE_DEFLECTION": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Mana",
+            "guid": "9f15218b-a7d4-4589-8de1-d5ab745bf51a"
+          },
+          "operation": "Add",
+          "change": "instant",
+          "target": "ForEachParryEvent.blockerId",
+          "format": "Normal",
+          "levels": [
+            10,
+            20,
+            30
+          ],
+          "conditions": [
+            {
+              "node": "ForEachParryEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "IsSameEntity"
+            }
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10",
@@ -3779,6 +3960,12 @@
     "ARCANE_PROLIFERATION": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -3804,6 +3991,54 @@
     "ARSONIST": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "MagicDamageMod_Magical_Fire",
+            "guid": "2c6e590c-c3e2-4c90-b7a2-d8d81855ade4"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        },
+        {
+          "attribute": {
+            "name": "RangedDamageMod_Magical_Fire",
+            "guid": "93751533-ce64-455b-936c-895ee43eae4d"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        },
+        {
+          "attribute": {
+            "name": "MeleeDamageMod_Magical_Fire",
+            "guid": "94d4b2b4-410b-4778-8dd9-4f327ecb4d50"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -3839,6 +4074,29 @@
     "ATHLETE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Health_Max_Adder",
+            "guid": "e57246cd-ed4f-40ee-81db-0ddf7710be1d"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "scaling": {
+            "attribute": {
+              "name": "Strength",
+              "guid": "6e45319c-b82d-45b3-84d8-119e61f4c46b"
+            },
+            "levels": [
+              3,
+              6,
+              9
+            ]
+          }
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "3",
@@ -3877,6 +4135,22 @@
       "stats": {
         "CONS": 1
       },
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Constitution_Base",
+            "guid": "0b1ceec5-402d-43ff-9a12-43392d53cf26"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            1
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "50"
       },
@@ -3909,6 +4183,22 @@
       "stats": {
         "DEX": 1
       },
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Dexterity_Base",
+            "guid": "4be83310-d59c-4f6d-89dd-1e61e033db86"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            1
+          ]
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -3938,6 +4228,22 @@
       "stats": {
         "ENDURANCE": 1
       },
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Endurance_Base",
+            "guid": "6bd1a147-1ea7-441e-8c6e-6f8b68dbcbfe"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            1
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "10"
       },
@@ -3970,6 +4276,22 @@
       "stats": {
         "INT": 1
       },
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Intelligence_Base",
+            "guid": "2609852d-a281-4176-804e-b2dc4b8eb8e8"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            1
+          ]
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -3999,6 +4321,22 @@
       "stats": {
         "SPIRIT": 1
       },
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Spirit_Base",
+            "guid": "0e31beac-22c5-4572-a98a-e39dca2bd1f7"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            1
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "20"
       },
@@ -4031,6 +4369,22 @@
       "stats": {
         "STR": 1
       },
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Strength_Base",
+            "guid": "64810163-59a0-4b55-82b9-5bb6290b22d7"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            1
+          ]
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -4057,6 +4411,24 @@
     "BACKSTAB_MASTERY": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "DamageModBackstab_Adder",
+            "guid": "031da9fc-25a8-4d8e-88f7-f50f2751c9cd"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.2,
+            0.4,
+            0.6
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "20%",
@@ -4092,6 +4464,12 @@
     "BARBARIAN": {
       "cost": 5,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -4117,6 +4495,24 @@
     "BARBARIAN_PATH": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "WeaponCategoryDamageMod_TwoHand",
+            "guid": "9dc579ef-427c-4fe2-a1b2-9b511e3946d7"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -4152,6 +4548,73 @@
     "BARRAGE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Durability",
+            "guid": "85e1ddde-97cc-4bc4-b415-c20320b6c285"
+          },
+          "operation": "Set",
+          "change": "instant",
+          "target": "ForEachHitEvent.weaponEntity",
+          "inputs": [
+            {
+              "constant": 1,
+              "via": [
+                "AddValues"
+              ]
+            },
+            {
+              "attribute": "Durability",
+              "via": [
+                "AddValues"
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "node": "ForEachHitEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "IsSameEntity"
+            },
+            {
+              "node": "HasWeaponCategoryType",
+              "settings": {
+                "allowedCategories": [
+                  "RangedBow"
+                ]
+              },
+              "inputs": [
+                {
+                  "runtime": "ForEachHitEvent.weaponCategory"
+                }
+              ]
+            },
+            {
+              "node": "RandomBranchNode",
+              "inputs": [
+                {
+                  "config": 3726022082,
+                  "levels": [
+                    0.15,
+                    0.3,
+                    0.45
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "IsValidEntity"
+            }
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "15%",
@@ -4187,6 +4650,12 @@
     "BASH": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10",
@@ -4223,6 +4692,93 @@
     "BATTLE_HEAL": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "partial",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Health",
+            "guid": "61f22138-a061-4b3f-a15e-35953e731112"
+          },
+          "operation": "Add",
+          "change": "instant",
+          "target": "character",
+          "scaling": {
+            "attribute": {
+              "name": "Health_Max",
+              "guid": "f774bdd4-13a8-4f62-a33e-9630f601b285"
+            },
+            "levels": [
+              0.01,
+              0.02,
+              0.03
+            ]
+          },
+          "conditions": [
+            {
+              "node": "ForEachHitEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "IsSameEntity"
+            },
+            {
+              "node": "HasAttackCategory",
+              "settings": {
+                "contains": [
+                  "Melee"
+                ],
+                "matchAll": true
+              },
+              "inputs": [
+                {
+                  "runtime": "ForEachHitEvent.attackCategory"
+                }
+              ]
+            },
+            {
+              "node": "IsInState",
+              "settings": {
+                "state": "Dead"
+              }
+            },
+            {
+              "node": "HasFaction",
+              "settings": {
+                "faction": [
+                  "Ancients",
+                  "Cyclops",
+                  "Drak",
+                  "Fogger",
+                  "HitOthers",
+                  "Scavenger",
+                  "Skeleton",
+                  "Vukah",
+                  "WildBeast",
+                  "Wildlife"
+                ]
+              }
+            },
+            {
+              "node": "RandomBranchNode",
+              "inputs": [
+                {
+                  "config": 3726022082,
+                  "default": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "1%",
@@ -4258,6 +4814,16 @@
     "BEAST_MASTER": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "CallFactionForHelp"
+        },
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -4283,6 +4849,15 @@
     "BEE_STING": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "10"
       },
@@ -4312,6 +4887,86 @@
     "BEGONE": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "partial",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Mana",
+            "guid": "9f15218b-a7d4-4589-8de1-d5ab745bf51a"
+          },
+          "operation": "Sub",
+          "change": "instant",
+          "target": "character",
+          "levels": [
+            30
+          ],
+          "conditions": [
+            {
+              "node": "ForEachHitEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "HasWeaponCategory",
+              "settings": {
+                "requiredCategory": {
+                  "guid": "1fb46153-86da-4098-83c1-c4b03cd916af",
+                  "type": "keen::WeaponCategory"
+                }
+              },
+              "inputs": [
+                {
+                  "runtime": "ForEachHitEvent.weaponCategory"
+                }
+              ]
+            },
+            {
+              "node": "HasFaction",
+              "settings": {
+                "faction": [
+                  "Ancients",
+                  "Cyclops",
+                  "Drak",
+                  "Fogger",
+                  "HitOthers",
+                  "Scavenger",
+                  "Skeleton",
+                  "Vukah",
+                  "WildBeast",
+                  "Wildlife"
+                ]
+              }
+            },
+            {
+              "node": "IsSameEntity"
+            },
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "constant": 30
+                },
+                {
+                  "attribute": "Mana"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "untyped": [
+        {
+          "kind": "unread-config",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "30"
       },
@@ -4342,6 +4997,28 @@
     "BLAST_AND_CAST": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "ApplyBuff"
+        },
+        {
+          "kind": "no-attribute-change"
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            168593383
+          ]
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            1674724000
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "10",
         "gameValue2": "50%"
@@ -4371,6 +5048,58 @@
     "BLESSED_ARROWS": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Mana",
+            "guid": "9f15218b-a7d4-4589-8de1-d5ab745bf51a"
+          },
+          "operation": "Add",
+          "change": "instant",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            8,
+            16,
+            24
+          ],
+          "conditions": [
+            {
+              "node": "ForEachHitEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "HasWeaponCategoryType",
+              "settings": {
+                "allowedCategories": [
+                  "RangedBow"
+                ]
+              },
+              "inputs": [
+                {
+                  "runtime": "ForEachHitEvent.weaponCategory"
+                }
+              ]
+            },
+            {
+              "node": "IsSameEntity"
+            },
+            {
+              "node": "RandomBranchNode",
+              "inputs": [
+                {
+                  "config": 3726022082,
+                  "default": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "8",
@@ -4406,6 +5135,15 @@
     "BLINK": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "20"
       },
@@ -4436,6 +5174,12 @@
     "BLINK_ATTACK": {
       "cost": 2,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -4462,6 +5206,349 @@
     "BLOOD_MAGIC": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "partial",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Health",
+            "guid": "61f22138-a061-4b3f-a15e-35953e731112"
+          },
+          "operation": "Sub",
+          "change": "instant",
+          "target": "character",
+          "scaling": {
+            "attribute": {
+              "name": "Mana_Max",
+              "guid": "5954c341-2e04-411a-967b-f45d181d2833"
+            },
+            "levels": [
+              0.35
+            ]
+          },
+          "conditions": [
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "constant": 2
+                },
+                {
+                  "attribute": "Health"
+                }
+              ]
+            },
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "constant": 0.35,
+                  "via": [
+                    "MulValues"
+                  ]
+                },
+                {
+                  "attribute": "Mana_Max",
+                  "via": [
+                    "MulValues"
+                  ]
+                },
+                {
+                  "attribute": "Mana"
+                }
+              ]
+            },
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "attribute": "Health"
+                },
+                {
+                  "constant": 0.35,
+                  "via": [
+                    "MulValues"
+                  ]
+                },
+                {
+                  "attribute": "Mana_Max",
+                  "via": [
+                    "MulValues"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "attribute": {
+            "name": "Mana",
+            "guid": "9f15218b-a7d4-4589-8de1-d5ab745bf51a"
+          },
+          "operation": "Add",
+          "change": "instant",
+          "target": "character",
+          "scaling": {
+            "attribute": {
+              "name": "Mana_Max",
+              "guid": "5954c341-2e04-411a-967b-f45d181d2833"
+            },
+            "levels": [
+              0.35
+            ]
+          },
+          "conditions": [
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "constant": 2
+                },
+                {
+                  "attribute": "Health"
+                }
+              ]
+            },
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "constant": 0.35,
+                  "via": [
+                    "MulValues"
+                  ]
+                },
+                {
+                  "attribute": "Mana_Max",
+                  "via": [
+                    "MulValues"
+                  ]
+                },
+                {
+                  "attribute": "Mana"
+                }
+              ]
+            },
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "attribute": "Health"
+                },
+                {
+                  "constant": 0.35,
+                  "via": [
+                    "MulValues"
+                  ]
+                },
+                {
+                  "attribute": "Mana_Max",
+                  "via": [
+                    "MulValues"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "attribute": {
+            "name": "Health",
+            "guid": "61f22138-a061-4b3f-a15e-35953e731112"
+          },
+          "operation": "Sub",
+          "change": "instant",
+          "target": "character",
+          "inputs": [
+            {
+              "constant": 1,
+              "via": [
+                "SubValues"
+              ]
+            },
+            {
+              "attribute": "Health",
+              "via": [
+                "SubValues"
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "constant": 2
+                },
+                {
+                  "attribute": "Health"
+                }
+              ]
+            },
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "constant": 0.35,
+                  "via": [
+                    "MulValues"
+                  ]
+                },
+                {
+                  "attribute": "Mana_Max",
+                  "via": [
+                    "MulValues"
+                  ]
+                },
+                {
+                  "attribute": "Mana"
+                }
+              ]
+            },
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "attribute": "Health"
+                },
+                {
+                  "constant": 0.35,
+                  "via": [
+                    "MulValues"
+                  ]
+                },
+                {
+                  "attribute": "Mana_Max",
+                  "via": [
+                    "MulValues"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "attribute": {
+            "name": "Mana",
+            "guid": "9f15218b-a7d4-4589-8de1-d5ab745bf51a"
+          },
+          "operation": "Add",
+          "change": "instant",
+          "target": "character",
+          "inputs": [
+            {
+              "constant": 1,
+              "via": [
+                "SubValues"
+              ]
+            },
+            {
+              "attribute": "Health",
+              "via": [
+                "SubValues"
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "constant": 2
+                },
+                {
+                  "attribute": "Health"
+                }
+              ]
+            },
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "constant": 0.35,
+                  "via": [
+                    "MulValues"
+                  ]
+                },
+                {
+                  "attribute": "Mana_Max",
+                  "via": [
+                    "MulValues"
+                  ]
+                },
+                {
+                  "attribute": "Mana"
+                }
+              ]
+            },
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "attribute": "Health"
+                },
+                {
+                  "constant": 0.35,
+                  "via": [
+                    "MulValues"
+                  ]
+                },
+                {
+                  "attribute": "Mana_Max",
+                  "via": [
+                    "MulValues"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        },
+        {
+          "kind": "action",
+          "action": "ApplyBuff"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -4489,6 +5576,22 @@
     "BLOOD_RAGE": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "ApplyBuff"
+        },
+        {
+          "kind": "no-attribute-change"
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue2": "15%"
       },
@@ -4528,6 +5631,16 @@
     "BLOOD_WARRIOR": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        },
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -4554,6 +5667,16 @@
     "BLOODLETTING": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        },
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "20%",
@@ -4590,6 +5713,24 @@
     "BONE_TO_ASH": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "DamageModAgainst_Faction_Skeleton",
+            "guid": "2224637d-e628-4048-bb28-017d98f1dd05"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -4625,6 +5766,22 @@
     "BOUNTY_BONANZA": {
       "cost": 2,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        },
+        {
+          "kind": "no-attribute-change"
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            599416138
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "+5"
       },
@@ -4655,6 +5812,12 @@
     "BOW_SPECIALIZATION": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Special Ability]"
       },
@@ -4756,6 +5919,22 @@
     "BREACH": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "ApplyBuff"
+        },
+        {
+          "kind": "no-attribute-change"
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            3238450052
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "+100%"
       },
@@ -4785,6 +5964,24 @@
     "BRUTE": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "MeleeDamageMod_Physical_Blunt",
+            "guid": "ab9dcc78-4e9e-4795-b93a-d1fc43741d49"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -4820,6 +6017,16 @@
     "CALM_SPIRIT": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "PacifyFaction"
+        },
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -4846,6 +6053,16 @@
     "CHAIN_HIT": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        },
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -4865,12 +6082,19 @@
       ],
       "name": "Chain Hit",
       "description": [
-        "Critical Strikes with Magic weapons hit an additional random target within <b>15</b> meters for <b>5 Shock</b> damage per Intelligence. <br/>The initial target can be hit twice instead of chaining to another one."
+        "Critical Strikes with Wand and Staff attacks hit an additional random target within <b>15</b> meters for <b>5 Shock</b> damage per Intelligence.",
+        "The initial target can be hit twice instead of chaining to another one."
       ]
     },
     "CHAIN_REACTION": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -4896,6 +6120,24 @@
     "COUNTER_BATTERY": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "DamageModAgainst_Ranged",
+            "guid": "a28a93b3-439f-4fea-8295-be550cd68e7f"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.08,
+            0.16,
+            0.24
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "8%",
@@ -4931,6 +6173,12 @@
     "COUNTERSTRIKE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "8%",
@@ -4966,13 +6214,22 @@
       ],
       "name": "Counterstrike",
       "description": [
-        "After receiving damage, there is a <b>{{gameValue1}}</b> chance to reflect <b>{{gameValue2}}</b> of the damage back to the attacker as <b>Fire</b> damage.",
-        "This magical attack can trigger other skills."
+        "After receiving damage, there is a <b>{{gameValue1}}</b> chance to reflect <b>{{gameValue2}}</b> of the damage back to the attacker as <b>Fire</b> damage."
       ]
     },
     "CRASH_DOWN_ATTACK": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program",
+          "configIds": [
+            472939813,
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Use Item]",
         "gameValue2": "35",
@@ -5072,12 +6329,18 @@
         "When equipped with a Melee weapon, you can perform a special attack by holding <b>{{gameValue1}}</b> during a jump.",
         "Crash Down deals 50% more weapon damage in a small blast radius and costs Stamina depending on weapon type used.",
         "<b>Cost:</b> {{gameValue2}} - {{gameValue3}} Stamina",
-        "<b>Block Breaker</b> <br/>This special attack fills a blocking enemy's <i>Stun Bar</i> twice as much when hit.."
+        "<b>Block Breaker</b> <br/>This special attack fills a blocking enemy's <i>Stun Bar</i> twice as much when hit."
       ]
     },
     "CRASH_DOWN_FORCE": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -5103,6 +6366,24 @@
     "CULL_THE_HERD": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "DamageModAgainst_Faction_Wildlife_Wildbeast",
+            "guid": "c4dd89fd-093f-4258-8bfd-c8a2e2b94ec3"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -5138,6 +6419,24 @@
     "CUTTHROAT": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "DamageModSneak_Adder",
+            "guid": "b46d6c7a-4535-481d-aa7f-e5f9e7aecd49"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "100%",
@@ -5173,6 +6472,24 @@
     "DAGGER_MASTERY": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "WeaponCategoryDamageMod_Dagger",
+            "guid": "dec5450a-bf9c-43d3-a5cb-77e2ed342043"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -5208,6 +6525,12 @@
     "DAGGER_SPECIALIZATION": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Special Ability]"
       },
@@ -5309,6 +6632,54 @@
     "DARK_ARTS": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "MagicDamageMod_Magical_Fog",
+            "guid": "a1b5012f-0d48-462e-be11-238cf849ae09"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        },
+        {
+          "attribute": {
+            "name": "RangedDamageMod_Magical_Fog",
+            "guid": "39828425-8363-4a28-a6a3-3095462df570"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        },
+        {
+          "attribute": {
+            "name": "MeleeDamageMod_Magical_Fog",
+            "guid": "1bc5d2ac-2957-4dde-88dd-9fb4f6b6f3a1"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -5344,6 +6715,12 @@
     "DESSERT_STOMACH": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -5369,6 +6746,12 @@
     "DIVINE_SURGE": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -5394,6 +6777,18 @@
     "DOUBLE_JUMP": {
       "cost": 2,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "active-skill"
+        },
+        {
+          "kind": "no-program",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "10"
       },
@@ -5423,6 +6818,12 @@
     "EAGLE_EYE": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Block and Parry]",
         "gameValue2": "[Ready ranged weapon]"
@@ -5539,6 +6940,24 @@
     "EAGLES_BANE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "DamageModAgainst_Flying",
+            "guid": "9e1f60e5-c884-4c73-b908-b0c8bb1b7ba9"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -5574,6 +6993,22 @@
     "EARTH_AURA": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "ApplyBuff"
+        },
+        {
+          "kind": "no-attribute-change"
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "10%"
       },
@@ -5612,6 +7047,12 @@
     "EMERGENCY_BLINK": {
       "cost": 2,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -5637,6 +7078,12 @@
     "ENDURANCE_OF_THE_FLAME": {
       "cost": 5,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -5662,6 +7109,73 @@
     "ETERNAL_SPARK": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Durability",
+            "guid": "85e1ddde-97cc-4bc4-b415-c20320b6c285"
+          },
+          "operation": "Set",
+          "change": "instant",
+          "target": "ForEachHitEvent.weaponEntity",
+          "inputs": [
+            {
+              "constant": 1,
+              "via": [
+                "AddValues"
+              ]
+            },
+            {
+              "attribute": "Durability",
+              "via": [
+                "AddValues"
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "node": "ForEachHitEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "IsSameEntity"
+            },
+            {
+              "node": "HasWeaponCategoryType",
+              "settings": {
+                "allowedCategories": [
+                  "RangedWand"
+                ]
+              },
+              "inputs": [
+                {
+                  "runtime": "ForEachHitEvent.weaponCategory"
+                }
+              ]
+            },
+            {
+              "node": "RandomBranchNode",
+              "inputs": [
+                {
+                  "config": 3726022082,
+                  "levels": [
+                    0.15,
+                    0.3,
+                    0.45
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "IsValidEntity"
+            }
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "15%",
@@ -5697,6 +7211,18 @@
     "EVASION_ATTACK": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "active-skill"
+        },
+        {
+          "kind": "no-program",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Use Item]",
         "gameValue2": "25"
@@ -5800,6 +7326,12 @@
     "EXALTED": {
       "cost": 5,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -5825,6 +7357,28 @@
     "EXPOSE_WEAKNESS": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "ApplyBuff"
+        },
+        {
+          "kind": "no-attribute-change"
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            1106870070
+          ]
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "25%",
         "gameValue2": "5"
@@ -5854,6 +7408,39 @@
     "FATAL_PRECISION": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "CritChance_Adder",
+            "guid": "332b1328-ff95-42ee-b84d-f2476c99e35f"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.01,
+            0.02,
+            0.03
+          ]
+        },
+        {
+          "attribute": {
+            "name": "CritDamageMod_Adder",
+            "guid": "5cb226d7-1e6a-4247-8913-3fc2e88a4b60"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "1%",
@@ -5895,6 +7482,12 @@
     "FELLING_AXE_SPECIALIZATION": {
       "cost": 2,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Special Ability]"
       },
@@ -5996,6 +7589,76 @@
     "FINESSE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Durability",
+            "guid": "85e1ddde-97cc-4bc4-b415-c20320b6c285"
+          },
+          "operation": "Set",
+          "change": "instant",
+          "target": "ForEachHitEvent.weaponEntity",
+          "inputs": [
+            {
+              "constant": 1,
+              "via": [
+                "AddValues"
+              ]
+            },
+            {
+              "attribute": "Durability",
+              "via": [
+                "AddValues"
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "node": "ForEachHitEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "IsSameEntity"
+            },
+            {
+              "node": "HasWeaponCategoryType",
+              "settings": {
+                "allowedCategories": [
+                  "Dagger",
+                  "OneHandAxe",
+                  "OneHandClub",
+                  "OneHandSword"
+                ]
+              },
+              "inputs": [
+                {
+                  "runtime": "ForEachHitEvent.weaponCategory"
+                }
+              ]
+            },
+            {
+              "node": "RandomBranchNode",
+              "inputs": [
+                {
+                  "config": 3726022082,
+                  "levels": [
+                    0.15,
+                    0.3,
+                    0.45
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "IsValidEntity"
+            }
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "15%",
@@ -6031,6 +7694,24 @@
     "FIRE_RESISTANCE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "DamageSusceptibility_Fire",
+            "guid": "142aa1a6-a25c-47c6-b6c7-241f525f197f"
+          },
+          "operation": "Sub",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -6066,6 +7747,24 @@
     "FISHERMANS_RESOLVE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "FishingEndurance_Adder",
+            "guid": "443d5eb2-d6bc-4539-b269-9ac35f76529e"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            5,
+            10,
+            15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5",
@@ -6102,6 +7801,16 @@
     "FROST": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "ApplyBuff"
+        },
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "3 s",
@@ -6169,13 +7878,13 @@
         "th": {
           "gameLevelValues": {
             "gameValue1": [
-              "3 วิ.",
-              "6 วิ.",
-              "9 วิ."
+              "3 วิ",
+              "6 วิ",
+              "9 วิ"
             ]
           },
           "gamePerLevelValues": {
-            "gamePerLevelValue1": "3 วิ."
+            "gamePerLevelValue1": "3 วิ"
           }
         },
         "tr": {
@@ -6235,6 +7944,15 @@
     "GIANT_SLAYER_HOOK": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "30"
       },
@@ -6265,6 +7983,12 @@
     "GOOD_METABOLISM": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -6291,6 +8015,12 @@
     "GRACEFUL_STRIDE": {
       "cost": 5,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -6316,6 +8046,15 @@
     "GROUNDING_HOOK": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "30"
       },
@@ -6346,6 +8085,24 @@
     "HEALER": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "HealingMod_Adder",
+            "guid": "a45270b3-b791-4dd7-906c-d75ca03f3689"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.15,
+            0.3,
+            0.45
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "15%",
@@ -6381,6 +8138,24 @@
     "HEALER_REVIVE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Revive_Healing_Percentage",
+            "guid": "4c8abd88-1c4a-41ab-baa0-62481fa730f7"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.08,
+            0.16,
+            0.24
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "8%",
@@ -6417,6 +8192,24 @@
     "HEAVY_HANDED": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "StaminaDamageMod_Melee",
+            "guid": "82c5a4d9-fe4a-4092-8928-a908c4734080"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -6453,6 +8246,24 @@
     "HEAVY_PLATES": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Armor_Physical_Mod",
+            "guid": "0500a5b8-7378-4a7c-8a54-2d41383466df"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.04,
+            0.08,
+            0.12
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "4%",
@@ -6488,6 +8299,15 @@
     "HEAVY_SPECIALIZATION": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program",
+          "configIds": [
+            1674724000
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "10%"
       },
@@ -6516,6 +8336,24 @@
     "ICE_RESISTANCE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "DamageSusceptibility_Ice",
+            "guid": "b4fce925-8793-47af-aa41-b14d72a7831c"
+          },
+          "operation": "Sub",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -6551,6 +8389,54 @@
     "ICEMAN": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "MagicDamageMod_Magical_Ice",
+            "guid": "11cce559-2ebb-44a5-9584-7384a881cacd"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        },
+        {
+          "attribute": {
+            "name": "RangedDamageMod_Magical_Ice",
+            "guid": "c8f897e0-1a86-4498-9d29-71b93b421021"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        },
+        {
+          "attribute": {
+            "name": "MeleeDamageMod_Magical_Ice",
+            "guid": "b6d2a1ed-294a-4898-8da2-2b3ded039306"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -6586,6 +8472,24 @@
     "INNER_FIRES": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "FogResistance_MaxAdder",
+            "guid": "1b2d53e6-38ab-4236-9c45-100d4ea31cdb"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Duration",
+          "levels": [
+            60,
+            120,
+            180
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "60 s",
@@ -6653,13 +8557,13 @@
         "th": {
           "gameLevelValues": {
             "gameValue1": [
-              "60 วิ.",
-              "120 วิ.",
-              "180 วิ."
+              "60 วิ",
+              "120 วิ",
+              "180 วิ"
             ]
           },
           "gamePerLevelValues": {
-            "gamePerLevelValue1": "60 วิ."
+            "gamePerLevelValue1": "60 วิ"
           }
         },
         "tr": {
@@ -6720,6 +8624,12 @@
     "KICK": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -6748,6 +8658,12 @@
     "LAST_MEAL": {
       "cost": 5,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -6773,6 +8689,22 @@
     "LIFE_BURST": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        },
+        {
+          "kind": "no-attribute-change"
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "5"
       },
@@ -6801,6 +8733,29 @@
     "LIFE_ESSENCES": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Health_Max_Adder",
+            "guid": "e57246cd-ed4f-40ee-81db-0ddf7710be1d"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "scaling": {
+            "attribute": {
+              "name": "Intelligence",
+              "guid": "461946f8-b443-4dec-8dfd-3f2b63e38a60"
+            },
+            "levels": [
+              3,
+              6,
+              9
+            ]
+          }
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "3",
@@ -6836,6 +8791,24 @@
     "LUMBERJACK": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "ToolDamageMod_Wood",
+            "guid": "0c15fc03-a3f2-4cda-beb7-999f76e6133a"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -6871,6 +8844,24 @@
     "MAGE_APPRENTICE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "MagicDamageMod",
+            "guid": "92f40832-6ae3-4bc2-b514-6dcc904eb25c"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -6906,6 +8897,24 @@
     "MANA_CURRENTS": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Mana_Recharge",
+            "guid": "20696ee7-ca28-403f-bb4f-5f08914dd977"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            5,
+            10,
+            15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5",
@@ -6941,6 +8950,24 @@
     "MARKSMAN": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "WeaponCategoryDamageMod_Bow",
+            "guid": "081943e0-7cd5-4080-945e-71fe2c008413"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -6976,6 +9003,16 @@
     "MARTYR": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        },
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -7002,6 +9039,24 @@
     "MASON": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "ToolDamageMod_Stone",
+            "guid": "dd9d281e-986c-46d1-9491-f1345f0fb226"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -7037,6 +9092,22 @@
     "MASS_DESTRUCTION": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        },
+        {
+          "kind": "no-attribute-change"
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            1815063917
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "15"
       },
@@ -7062,12 +9133,21 @@
       ],
       "name": "Mass Destruction",
       "description": [
-        "Critical Strikes with Magic weapons deal <b>2 Shock</b> damage per Intelligence to all enemies within <b>{{gameValue1}}</b> meters of the target."
+        "Critical Strikes with Wand and Staff attacks deal <b>2 Shock</b> damage per Intelligence to all enemies within <b>{{gameValue1}}</b> meters of the target."
       ]
     },
     "MERCILESS_ATTACK": {
       "cost": 2,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program",
+          "configIds": [
+            1674724000
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Contextual Action]",
         "gameValue2": "+500%"
@@ -7171,6 +9251,12 @@
     "MINER": {
       "cost": 2,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -7196,6 +9282,12 @@
     "MITHRIDATIST": {
       "cost": 2,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -7221,6 +9313,12 @@
     "MULTI_SHOT": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -7248,6 +9346,12 @@
     "MULTI_SHOT_SPREAD": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -7274,6 +9378,12 @@
     "MULTI_SHOT_TRIGGER": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -7300,6 +9410,16 @@
     "NECROMANCER": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        },
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -7335,6 +9455,39 @@
     "NEMESIS": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "AllyAggroMultiplier",
+            "guid": "4dfd5f82-2859-4bfd-984a-8e1ba52ec0b0"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.25,
+            0.5,
+            0.75
+          ]
+        },
+        {
+          "attribute": {
+            "name": "EnemyTargetSelectionBonus",
+            "guid": "57069383-e483-461b-bd7f-8f44c18e6391"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -7370,6 +9523,12 @@
     "ONE_HANDED_SPECIALIZATION": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Special Ability]"
       },
@@ -7471,6 +9630,24 @@
     "OPPORTUNITY": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "DamageModMerciless_Adder",
+            "guid": "0ddd74a6-e28c-493b-b25f-e9c2f17105d9"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.4,
+            0.8,
+            1.2
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "40%",
@@ -7506,6 +9683,12 @@
     "PICKAXE_SPECIALIZATION": {
       "cost": 2,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Special Ability]"
       },
@@ -7607,6 +9790,12 @@
     "POISON_MASTERY": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -7632,6 +9821,12 @@
     "POISONED_BLADES": {
       "cost": 2,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -7657,6 +9852,24 @@
     "POWER_PARRY": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "ParryProficiency_Multiplier",
+            "guid": "83313cb9-0f6b-42d0-9009-4c23bbc74a91"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -7694,6 +9907,24 @@
     "PRIMAL_FORCE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "DamageModAgainst_Faction_Vukah",
+            "guid": "1b077092-d469-4150-971e-f10ad37e62c7"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -7729,6 +9960,24 @@
     "PROSPECTOR": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "ToolDamageMod_Metal",
+            "guid": "b66d447b-371d-469e-b239-f1cc95c6303d"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -7764,6 +10013,24 @@
     "PUNCTURE": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "RangedDamageMod_Physical_Pierce",
+            "guid": "fea8358d-7e6b-4100-93b2-a099837d94c3"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -7799,6 +10066,97 @@
     "PURIFICATION": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "partial",
+      "effects": [
+        {
+          "attribute": {
+            "name": "FogResistance",
+            "guid": "50749714-f3d5-47ea-aa42-c94e8c63af90"
+          },
+          "operation": "Add",
+          "change": "instant",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            3,
+            6,
+            9
+          ],
+          "conditions": [
+            {
+              "node": "ForEachHitEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "HasWeaponCategoryType",
+              "settings": {
+                "allowedCategories": [
+                  "GreatSword",
+                  "OneHandAxe",
+                  "OneHandClub",
+                  "OneHandSword",
+                  "OneHandWeapon",
+                  "TwoHandAxe",
+                  "TwoHandClub",
+                  "TwoHandHammer"
+                ]
+              },
+              "inputs": [
+                {
+                  "runtime": "ForEachHitEvent.weaponCategory"
+                }
+              ]
+            },
+            {
+              "node": "HasFaction",
+              "settings": {
+                "faction": [
+                  "Fogger"
+                ]
+              }
+            },
+            {
+              "node": "IsSameEntity"
+            },
+            {
+              "node": "RandomBranchNode",
+              "inputs": [
+                {
+                  "config": 3726022082,
+                  "levels": [
+                    1,
+                    1,
+                    1
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "attribute": "FogResistance_Max"
+                },
+                {
+                  "attribute": "FogResistance"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "3",
@@ -7835,6 +10193,15 @@
     "QUALITY_GEAR": {
       "cost": 1,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "20%"
       },
@@ -7863,6 +10230,24 @@
     "QUICK_CHARGE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "RangedCombat_Spell_ChargeDurationMod",
+            "guid": "2745ffa9-0c8d-4c09-a7ac-d2eebd059ee1"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            -0.1,
+            -0.2,
+            -0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "-10%",
@@ -7898,6 +10283,12 @@
     "QUICK_REFLEX_BLOCK": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -7923,6 +10314,24 @@
     "RADIANT_AURA": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "ResetEntityStream"
+        },
+        {
+          "kind": "action",
+          "action": "ApplyBuff"
+        },
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        },
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "2.1",
@@ -7990,6 +10399,58 @@
     "RANGER": {
       "cost": 2,
       "maxLevel": 3,
+      "stats": {
+        "DEX": 1,
+        "ENDURANCE": 1
+      },
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Endurance_Base",
+            "guid": "6bd1a147-1ea7-441e-8c6e-6f8b68dbcbfe"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "attribute": {
+            "name": "Dexterity_Base",
+            "guid": "4be83310-d59c-4f6d-89dd-1e61e033db86"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "attribute": {
+            "name": "Stamina_Recharge",
+            "guid": "9f2613ca-57f1-47eb-bc56-a86133665d56"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            5,
+            10,
+            15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "1",
@@ -8032,6 +10493,24 @@
     "REBOUND": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "StaminaRechargeMod",
+            "guid": "8eb2eaec-65f2-4a35-b671-be45eed8af0b"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -8067,6 +10546,22 @@
     "RELENTLESS": {
       "cost": 5,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        },
+        {
+          "kind": "no-attribute-change"
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "8%"
       },
@@ -8095,6 +10590,12 @@
     "RICOCHETS": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -8120,6 +10621,12 @@
     "RIGHTEOUS_FIRE": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "20%",
@@ -8155,6 +10662,47 @@
     "RUNNER": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "partial",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Movement_Sprint",
+            "guid": "fb6d1030-dbd4-4c07-89e7-534d28b1a9c0"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.4,
+            0.8,
+            1.2
+          ]
+        },
+        {
+          "attribute": {
+            "name": "StaminaDepletionMod_Sprint",
+            "guid": "36541843-3894-4203-86d6-a35936f09cb2"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
+      "untyped": [
+        {
+          "kind": "unread-config",
+          "configIds": [
+            345127019
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -8196,6 +10744,24 @@
     "SAVIOUR": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Revive_Delay_Base",
+            "guid": "a65f858f-8ffb-4462-b332-2a3bf3efc105"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            -1,
+            -2,
+            -3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "-1",
@@ -8232,6 +10798,133 @@
     "SHELL_SHOCK": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Mana",
+            "guid": "9f15218b-a7d4-4589-8de1-d5ab745bf51a"
+          },
+          "operation": "Sub",
+          "change": "instant",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            8
+          ],
+          "conditions": [
+            {
+              "node": "ForEachHitEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "constant": 0
+                },
+                {
+                  "runtime": "ForEachHitEvent.healthChange"
+                }
+              ]
+            },
+            {
+              "node": "HasAttackCategory",
+              "settings": {
+                "contains": [
+                  "AoE",
+                  "Ranged"
+                ],
+                "matchAll": true
+              },
+              "inputs": [
+                {
+                  "runtime": "ForEachHitEvent.attackCategory"
+                }
+              ]
+            },
+            {
+              "node": "HasFaction",
+              "settings": {
+                "faction": [
+                  "Ancients",
+                  "Cyclops",
+                  "Drak",
+                  "Fogger",
+                  "HitOthers",
+                  "Scavenger",
+                  "Skeleton",
+                  "Vukah",
+                  "WildBeast",
+                  "Wildlife"
+                ]
+              }
+            },
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "config": 168593383,
+                  "levels": [
+                    8
+                  ]
+                },
+                {
+                  "attribute": "Mana"
+                }
+              ]
+            },
+            {
+              "node": "IsSameEntity"
+            },
+            {
+              "node": "ApplyDamage",
+              "inputs": [
+                {
+                  "config": 3205040191
+                },
+                {
+                  "constant": {
+                    "guid": "3832918e-d03e-43c8-9230-eb35bc366107",
+                    "type": "keen::WeaponCategory"
+                  }
+                },
+                {
+                  "config": 4130293191,
+                  "default": 0,
+                  "via": [
+                    "CreateDamageSetup"
+                  ]
+                },
+                {
+                  "config": 2969931068,
+                  "default": "ShortStun_BeGoneSkill"
+                },
+                {
+                  "config": 3844426053,
+                  "default": "Small"
+                },
+                {
+                  "config": 2906449563,
+                  "default": "SourceTarget"
+                },
+                {
+                  "runtime": "ForEachHitEvent.normal"
+                }
+              ]
+            }
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "8"
       },
@@ -8261,6 +10954,24 @@
     "SHINY_PLATES": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Armor_Magical_Mod",
+            "guid": "e019d59e-1d8f-4d55-bcb3-76fb7d0ac2b2"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.04,
+            0.08,
+            0.12
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "4%",
@@ -8296,6 +11007,24 @@
     "SHOCK_RESISTANCE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "DamageSusceptibility_Lightning",
+            "guid": "9335eca1-bd14-476d-b11c-d68ab9866e51"
+          },
+          "operation": "Sub",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -8331,6 +11060,16 @@
     "SHOCKWAVE": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        },
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -8359,6 +11098,28 @@
     "SHROUD_FILTER": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        },
+        {
+          "kind": "no-attribute-change"
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            1815063917
+          ]
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            4187939369
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue2": "9",
         "gameValue3": "20"
@@ -8399,6 +11160,22 @@
     "SHROUD_MISTERY": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "ApplyBuff"
+        },
+        {
+          "kind": "no-attribute-change"
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue2": "15%"
       },
@@ -8437,6 +11214,24 @@
     "SHROUD_RESISTANCE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "DamageSusceptibility_Fog",
+            "guid": "12058b0b-fc5f-4c5d-ad6d-db83091c79c1"
+          },
+          "operation": "Sub",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -8472,6 +11267,32 @@
     "SILENT_STRIDE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "partial",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Movement_Sneak",
+            "guid": "4c68f1ac-2a3b-4a25-a2bd-ada76b9fd549"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            0.4,
+            0.8,
+            1.2
+          ]
+        }
+      ],
+      "untyped": [
+        {
+          "kind": "unread-config",
+          "configIds": [
+            2986598218
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "20%",
@@ -8507,6 +11328,24 @@
     "SKILL_SHOT": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "DamageModSkillShot_Adder",
+            "guid": "5f2b7dea-0842-4f9f-8b09-4acff6b16cb4"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.2,
+            0.4,
+            0.6
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "20%",
@@ -8544,6 +11383,24 @@
     "SLASHER": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "MeleeDamageMod_Physical_Cut",
+            "guid": "f5f03c4b-1963-46d5-893e-dd9d840116d6"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -8579,6 +11436,24 @@
     "SLEIGHT_OF_HAND": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "WeaponCategoryDamageMod_Unarmed",
+            "guid": "39eb8f7f-1888-41c8-b11f-574603d64c53"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.3,
+            0.6,
+            0.9
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "30%",
@@ -8614,6 +11489,28 @@
     "SLICE_AND_DICE": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "ApplyBuff"
+        },
+        {
+          "kind": "no-attribute-change"
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            1674724000
+          ]
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "10",
         "gameValue2": "50%"
@@ -8643,6 +11540,24 @@
     "SNAKE_EATER": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "DamageSusceptibility_Poison",
+            "guid": "96f041eb-8611-4664-a826-0262abc52e58"
+          },
+          "operation": "Sub",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.04,
+            0.08,
+            0.12
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "4%",
@@ -8679,6 +11594,15 @@
     "SNAP": {
       "cost": 2,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "20%"
       },
@@ -8707,6 +11631,12 @@
     "SNEAK_ATTACK": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Contextual Action]"
       },
@@ -8809,6 +11739,24 @@
     "SNIPER": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "CritChance_Adder_Ranged",
+            "guid": "99af483d-9e5a-4352-af68-b3eac5c7ed70"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.02,
+            0.04,
+            0.06
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "2%",
@@ -8844,6 +11792,12 @@
     "SOAKED_DOG": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -8872,6 +11826,85 @@
     "SOUL_LEECH": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Mana",
+            "guid": "9f15218b-a7d4-4589-8de1-d5ab745bf51a"
+          },
+          "operation": "Add",
+          "change": "instant",
+          "target": "ForEachPlayerInRange.entityId",
+          "format": "Normal",
+          "levels": [
+            15,
+            30,
+            45
+          ],
+          "conditions": [
+            {
+              "node": "ForEachHitEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "IsSameEntity"
+            },
+            {
+              "node": "HasFaction",
+              "settings": {
+                "faction": [
+                  "Ancients",
+                  "Cyclops",
+                  "Drak",
+                  "Fogger",
+                  "HitOthers",
+                  "Scavenger",
+                  "Skeleton",
+                  "Vukah",
+                  "WildBeast",
+                  "Wildlife"
+                ]
+              }
+            },
+            {
+              "node": "HasAttackCategory",
+              "settings": {
+                "contains": [
+                  "Melee"
+                ]
+              },
+              "inputs": [
+                {
+                  "runtime": "ForEachHitEvent.attackCategory"
+                }
+              ]
+            },
+            {
+              "node": "ForEachPlayerInRange",
+              "settings": {
+                "index": 0
+              },
+              "inputs": [
+                {
+                  "config": 1815063917,
+                  "levels": [
+                    5,
+                    10,
+                    15
+                  ]
+                },
+                {
+                  "runtime": "GetTransform.transform"
+                }
+              ]
+            }
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5",
@@ -8913,6 +11946,24 @@
     "SPELLSLINGER": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "WeaponCategoryDamageMod_Staff",
+            "guid": "f634dda0-ed83-46f2-83ff-0a3fa516af51"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -8948,6 +11999,18 @@
     "SPLASH_DASH": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "active-skill"
+        },
+        {
+          "kind": "no-program",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "40"
       },
@@ -8977,6 +12040,66 @@
     "STEADFAST": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Durability",
+            "guid": "85e1ddde-97cc-4bc4-b415-c20320b6c285"
+          },
+          "operation": "Set",
+          "change": "instant",
+          "target": "ForEachHitEvent.weaponEntity",
+          "inputs": [
+            {
+              "config": 168593383,
+              "levels": [
+                1,
+                2,
+                3
+              ],
+              "via": [
+                "AddValues"
+              ]
+            },
+            {
+              "attribute": "Durability",
+              "via": [
+                "AddValues"
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "node": "ForEachHitEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "IsSameEntity"
+            },
+            {
+              "node": "HasAttackCategory",
+              "settings": {
+                "contains": [
+                  "Melee"
+                ],
+                "matchAll": true
+              },
+              "inputs": [
+                {
+                  "runtime": "ForEachHitEvent.attackCategory"
+                }
+              ]
+            },
+            {
+              "node": "IsValidEntity"
+            }
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "1",
@@ -9012,6 +12135,22 @@
     "STING": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "ApplyBuff"
+        },
+        {
+          "kind": "no-attribute-change"
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "20%"
       },
@@ -9040,6 +12179,15 @@
     "STRATEGIC_MANEUVER": {
       "cost": 1,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "20"
       },
@@ -9071,6 +12219,91 @@
     "SURVIVAL_INSTINCT": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "partial",
+      "effects": [
+        {
+          "attribute": {
+            "name": "FogResistance",
+            "guid": "50749714-f3d5-47ea-aa42-c94e8c63af90"
+          },
+          "operation": "Add",
+          "change": "instant",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            3,
+            6,
+            9
+          ],
+          "conditions": [
+            {
+              "node": "ForEachHitEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "HasWeaponCategoryType",
+              "settings": {
+                "allowedCategories": [
+                  "Dagger",
+                  "RangedBow"
+                ]
+              },
+              "inputs": [
+                {
+                  "runtime": "ForEachHitEvent.weaponCategory"
+                }
+              ]
+            },
+            {
+              "node": "HasFaction",
+              "settings": {
+                "faction": [
+                  "Fogger"
+                ]
+              }
+            },
+            {
+              "node": "IsSameEntity"
+            },
+            {
+              "node": "RandomBranchNode",
+              "inputs": [
+                {
+                  "config": 3726022082,
+                  "levels": [
+                    1,
+                    1,
+                    1
+                  ]
+                }
+              ]
+            },
+            {
+              "node": "IsLess",
+              "settings": {
+                "op": "Less"
+              },
+              "inputs": [
+                {
+                  "attribute": "FogResistance_Max"
+                },
+                {
+                  "attribute": "FogResistance"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "3",
@@ -9107,6 +12340,12 @@
     "SWEET_TOOTH": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -9132,6 +12371,15 @@
     "SWIFT_BLADES": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program",
+          "configIds": [
+            1674724000
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "15%"
       },
@@ -9160,6 +12408,16 @@
     "SWIFTSHOT_SUSTENANCE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        },
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "12%",
@@ -9196,6 +12454,12 @@
     "TERROR": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "20%",
@@ -9231,6 +12495,12 @@
     "THICK_SKIN": {
       "cost": 5,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -9256,6 +12526,24 @@
     "THRUST": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "MeleeDamageMod_Physical_Pierce",
+            "guid": "4c38ee96-5d32-4e84-8d2d-ae6080f022f1"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -9291,6 +12579,54 @@
     "THUNDER": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "MagicDamageMod_Magical_Lightning",
+            "guid": "972387ec-9b9f-495f-84eb-fb4441cfbe73"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        },
+        {
+          "attribute": {
+            "name": "RangedDamageMod_Magical_Lightning",
+            "guid": "46b6f239-bb3f-4c87-8e94-91577aa2ba66"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        },
+        {
+          "attribute": {
+            "name": "MeleeDamageMod_Magical_Lightning",
+            "guid": "a1b6f1e0-0a65-4c14-8bb4-2ed8bc6dd213"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -9326,6 +12662,24 @@
     "TITAN_EDGE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "WeaponCategoryDamageMod_GreatSword",
+            "guid": "d593b4af-abee-44d6-85c6-402f44a784f1"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -9361,6 +12715,24 @@
     "TOTEM_MASTERY": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "MaxTotemCount",
+            "guid": "4eee6196-ff22-472e-b238-090f6cb9548a"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "1",
@@ -9396,6 +12768,22 @@
     "TOWER": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "ApplyBuff"
+        },
+        {
+          "kind": "no-attribute-change"
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            3421954296
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "10%"
       },
@@ -9424,6 +12812,12 @@
     "TWO_HANDED_SPECIALIZATION": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Special Ability]"
       },
@@ -9525,6 +12919,90 @@
     "UNITY": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "partial",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Mana",
+            "guid": "9f15218b-a7d4-4589-8de1-d5ab745bf51a"
+          },
+          "operation": "Add",
+          "change": "instant",
+          "target": "character",
+          "scaling": {
+            "attribute": {
+              "name": "Mana_Max",
+              "guid": "5954c341-2e04-411a-967b-f45d181d2833"
+            },
+            "levels": [
+              0.02,
+              0.04,
+              0.06
+            ]
+          },
+          "conditions": [
+            {
+              "node": "ForEachHitEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "HasFaction",
+              "settings": {
+                "faction": [
+                  "Ancients",
+                  "Cyclops",
+                  "Drak",
+                  "Fogger",
+                  "HitOthers",
+                  "Scavenger",
+                  "Skeleton",
+                  "Vukah",
+                  "WildBeast",
+                  "Wildlife"
+                ]
+              }
+            },
+            {
+              "node": "HasWeaponCategoryType",
+              "settings": {
+                "allowedCategories": [
+                  "RangedWand"
+                ]
+              },
+              "inputs": [
+                {
+                  "runtime": "ForEachHitEvent.weaponCategory"
+                }
+              ]
+            },
+            {
+              "node": "IsSameEntity"
+            },
+            {
+              "node": "RandomBranchNode",
+              "inputs": [
+                {
+                  "config": 3726022082,
+                  "levels": [
+                    0.1,
+                    0.2,
+                    0.3
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "SpawnEntity"
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "10%",
@@ -9566,6 +13044,15 @@
     "UPDRAFT": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Jump]",
         "gameValue2": "100"
@@ -9669,6 +13156,15 @@
     "UPWARDS_SLASH_ATTACK": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "25"
       },
@@ -9699,6 +13195,29 @@
     "VEILED_VIGOR": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Health_Max_Adder",
+            "guid": "e57246cd-ed4f-40ee-81db-0ddf7710be1d"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "scaling": {
+            "attribute": {
+              "name": "Dexterity",
+              "guid": "bd5f7882-499c-48c7-8494-603c38940d21"
+            },
+            "levels": [
+              3,
+              6,
+              9
+            ]
+          }
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "3",
@@ -9734,6 +13253,24 @@
     "VETERAN": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "CritChance_Adder_Melee",
+            "guid": "1b61182f-9392-4e20-be07-91ee1914158e"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.02,
+            0.04,
+            0.06
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "2%",
@@ -9769,6 +13306,36 @@
     "VIGOROUS_DEFLECTION": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Stamina",
+            "guid": "0a0eabad-6094-4ba2-8dc5-614d500d0a34"
+          },
+          "operation": "Add",
+          "change": "instant",
+          "target": "ForEachParryEvent.blockerId",
+          "format": "Normal",
+          "levels": [
+            15,
+            30,
+            45
+          ],
+          "conditions": [
+            {
+              "node": "ForEachParryEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "IsSameEntity"
+            }
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "15",
@@ -9805,6 +13372,24 @@
     "VILE_CONCOCTION": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "WeaponCategoryDamageMod_Throwable",
+            "guid": "94956841-9fad-49ba-bfcc-e102d6b41a33"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.12,
+            0.24,
+            0.36
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "12%",
@@ -9840,6 +13425,60 @@
     "VITALITY_SURGE": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Stamina",
+            "guid": "0a0eabad-6094-4ba2-8dc5-614d500d0a34"
+          },
+          "operation": "Add",
+          "change": "instant",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            3,
+            6,
+            9
+          ],
+          "conditions": [
+            {
+              "node": "ForEachHitEvent",
+              "settings": {
+                "index": 0,
+                "tick": 0
+              }
+            },
+            {
+              "node": "HasWeaponCategoryType",
+              "settings": {
+                "allowedCategories": [
+                  "Dagger",
+                  "RangedBow",
+                  "Throwable"
+                ]
+              },
+              "inputs": [
+                {
+                  "runtime": "ForEachHitEvent.weaponCategory"
+                }
+              ]
+            },
+            {
+              "node": "IsSameEntity"
+            },
+            {
+              "node": "RandomBranchNode",
+              "inputs": [
+                {
+                  "config": 3726022082,
+                  "default": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "3",
@@ -9875,6 +13514,16 @@
     "VUKAH_CULTURE": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "CallFactionForHelp"
+        },
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -9900,6 +13549,16 @@
     "VUKAH_LANGUAGE": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "PacifyFaction"
+        },
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -9925,9 +13584,21 @@
     "WAND_EVASION_ATTACK": {
       "cost": 4,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "active-skill"
+        },
+        {
+          "kind": "no-program",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Use Item]",
-        "gameValue2": "50"
+        "gameValue2": "30"
       },
       "gameTextLocales": [
         "en",
@@ -10027,6 +13698,24 @@
     "WAND_MASTERY": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "WeaponCategoryDamageMod_Wand",
+            "guid": "f8ca74ed-89ab-4f8b-bbb9-b15a46492ee2"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -10062,6 +13751,12 @@
     "WAND_SPECIALIZATION": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameValues": {
         "gameValue1": "[Special Ability]"
       },
@@ -10163,6 +13858,12 @@
     "WANDERLUST": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -10189,6 +13890,22 @@
     "WARDEN": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "ApplyBuff"
+        },
+        {
+          "kind": "no-attribute-change"
+        },
+        {
+          "kind": "unread-config",
+          "configIds": [
+            940244219
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "10%"
       },
@@ -10217,6 +13934,24 @@
     "WARRIOR_PATH": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "WeaponCategoryDamageMod_Single",
+            "guid": "57cffa3d-61d1-4fca-a403-e7522f2465df"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.05,
+            0.1,
+            0.15
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5%",
@@ -10252,6 +13987,16 @@
     "WATER_AURA": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "action",
+          "action": "ApplyBuff"
+        },
+        {
+          "kind": "no-attribute-change"
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "5.1",
@@ -10314,6 +14059,12 @@
     "WATERS_OF_LIFE": {
       "cost": 2,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -10339,6 +14090,24 @@
     "WELL_RESTED": {
       "cost": 1,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "Rested_MinDuration",
+            "guid": "11b70ea5-82d5-452b-a564-bd58dc0808f8"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Normal",
+          "levels": [
+            2,
+            4,
+            6
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "2",
@@ -10378,6 +14147,12 @@
     "WET_DOG": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "no-program"
+        }
+      ],
       "gameTextLocales": [
         "en",
         "de",
@@ -10406,6 +14181,18 @@
     "WHIRLWIND_CRESCENDO": {
       "cost": 3,
       "maxLevel": 1,
+      "effectStatus": "untyped",
+      "untyped": [
+        {
+          "kind": "active-skill"
+        },
+        {
+          "kind": "no-program",
+          "configIds": [
+            168593383
+          ]
+        }
+      ],
       "gameValues": {
         "gameValue1": "75"
       },
@@ -10435,6 +14222,24 @@
     "WIZARD": {
       "cost": 2,
       "maxLevel": 3,
+      "effectStatus": "typed",
+      "effects": [
+        {
+          "attribute": {
+            "name": "CritChance_Adder_Magic",
+            "guid": "633c6a47-afaf-48c8-a0ba-f078c776de07"
+          },
+          "operation": "Add",
+          "change": "lasting",
+          "target": "character",
+          "format": "Percentage",
+          "levels": [
+            0.02,
+            0.04,
+            0.06
+          ]
+        }
+      ],
       "gameLevelValues": {
         "gameValue1": [
           "2%",
@@ -10469,6 +14274,6 @@
     }
   },
   "treeVersion": {
-    "contentHash": "e682a8724aa37d92aadd9ff8979c163ee50826560a0a67f8c8a8e3084a12ef10"
+    "contentHash": "7ba42db2b087c08f036fb241941748f1cc7ba2c45555b7e52b2891f7de2e3f87"
   }
 }

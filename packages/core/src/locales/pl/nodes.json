@@ -23,7 +23,7 @@
       "description": [
         "Gdy masz na wyposażeniu różdżkę, możesz wykonać specjalny atak, przytrzymując <b>{{gameValue1}}</b> podczas skoku.",
         "Powoduje on wystrzelenie magicznego pocisku zadającego <b>50%</b> dodatkowych obrażeń od broni na niewielkim obszarze.",
-        "<b>Koszt:</b> {{gameValue2}} pkt. wytrzymałości"
+        "<b>Koszt:</b> {{gameValue2}} pkt. many"
       ]
     }
   },
@@ -366,7 +366,8 @@
     "game": {
       "name": "Seryjne trafienie",
       "description": [
-        "Trafienia krytyczne magiczną bronią uderzają w dodatkowy losowy cel w zasięgu <b>15</b> metrów i zadają <b>5 pkt. obrażeń od porażenia</b> za każdy punkt twojej inteligencji. <br/>Dodatkowe uderzenie może również trafić w główny cel."
+        "Trafienia krytyczne różdżkami i kosturami uderzają w dodatkowy losowy cel w zasięgu <b>15</b> metrów i zadają <b>5 pkt. obrażeń od porażenia</b> za każdy punkt twojej inteligencji.",
+        "Dodatkowe uderzenie może również trafić w główny cel zamiast przeskakiwać na kolejny."
       ]
     }
   },
@@ -391,8 +392,7 @@
     "game": {
       "name": "Kontra",
       "description": [
-        "Po otrzymaniu obrażeń masz <b>{{gameValue1}}</b> szansy na odbicie <b>{{gameValue2}}</b> obrażeń w atakującego wroga w postaci obrażeń od <b>ognia</b>.",
-        "Ten atak magiczny może aktywować inne umiejętności."
+        "Po otrzymaniu obrażeń masz <b>{{gameValue1}}</b> szansy na odbicie <b>{{gameValue2}}</b> obrażeń w atakującego wroga w postaci obrażeń od <b>ognia</b>."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> szansy i <b>{{gamePerLevelValue2}}</b> pkt. odbitych obrażeń na poziom"
     }
@@ -404,7 +404,7 @@
         "Gdy masz na wyposażeniu broń do walki w zwarciu, możesz wykonać specjalny atak, przytrzymując <b>{{gameValue1}}</b> podczas skoku.",
         "Atak z wyskoku zadaje 50% więcej obrażeń od broni w niewielkim zasięgu, a jego koszt wytrzymałości zależy od typu używanej broni.",
         "<b>Koszt:</b> {{gameValue2}} - {{gameValue3}} pkt. wytrzymałości",
-        "<b>Przełamanie bloku</b><br/>Ten specjalny atak zapełnia <i>pasek ogłuszenia</i> wroga dwukrotnie skuteczniej.."
+        "<b>Przełamanie bloku</b><br/>Ten specjalny atak zapełnia <i>pasek ogłuszenia</i> wroga dwukrotnie skuteczniej."
       ]
     }
   },
@@ -824,7 +824,7 @@
     "game": {
       "name": "Masowe zniszczenie",
       "description": [
-        "Ataki krytyczne bronią magiczną zadają <b>2 pkt. obrażeń od porażenia</b> za każdy punkt twojej inteligencji wszystkim wrogom w zasięgu <b>{{gameValue1}}</b> m od celu."
+        "Trafienia krytyczne różdżkami i kosturami zadają <b>2 pkt. obrażeń od porażenia</b> za każdy punkt twojej inteligencji wszystkim wrogom w zasięgu <b>{{gameValue1}}</b> m od celu."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> m zasięgu na poziom"
     }

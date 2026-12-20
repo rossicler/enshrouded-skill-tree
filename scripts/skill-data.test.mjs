@@ -3,7 +3,7 @@ import fs from "node:fs";
 import i18next from "i18next";
 import { formatValue, renderText, buildTextTemplate, resolveArgument, loadAuthoredPresentation, runImport, treeContentHash, candidateContentHash,
   appliedCandidate, nextContentHash,
-  alignText, localeFormat, GAME_LOCALES } from "./skill-data.mjs";
+  alignText, localeFormat, GAME_LOCALES, buildEffects, statsFromEffects, roundEffectValue } from "./skill-data.mjs";
 import { getGameInterpolationValues, getGamePerLevelValues } from "../packages/core/src/utils/skillInterpolation";
 import { isDifferentTreeVersion, SKILL_TREE_CONTENT_HASH, SKILL_TREE_GAME_BUILD, SKILL_TREE_UPDATE } from "../packages/core/src/constants/skillTreeVersion";
 import runtime from "../packages/core/src/constants/gameSkillData.json";
@@ -126,6 +126,100 @@ describe("translated templates", () => {
   });
 });
 
+describe("skill effects", () => {
+  const attribute = (name, guid = `${name}-guid`) => ({ guid, hash: 1, name, status: "resolved" });
+  const lasting = (name, levels, extra = {}) => ({ attribute: attribute(name), operation: "Add", change: "lasting", condition: { status: "always" },
+    entity: { node: "impact_nodes.GetParent", field: "entityId" }, node: "impact_nodes.ApplyChange", valueFormat: "Percentage",
+    inputs: [{ configId: 168593383, provided: true }], levels, valueStatus: "levels", ...extra });
+  const node = (attributeChanges, extra = {}) => ({ gameNodeId: "1", effectStatus: "typed", attributeChanges, untyped: [], effects: [], ...extra });
+
+  it("rounds float32 values to the designers' numbers", () => {
+    expect(roundEffectValue(0.019999999552965164)).toBe(0.02);
+    expect(roundEffectValue(0.3499999940395355)).toBe(0.35);
+    expect(roundEffectValue(-3)).toBe(-3);
+    expect(() => roundEffectValue(NaN)).toThrow();
+    // Veteran, game node 3653629718 (build 1321983).
+    expect(buildEffects(node([lasting("CritChance_Adder_Melee", [0.019999999552965164, 0.03999999910593033, 0.05999999865889549])]), 3)).toEqual({
+      effectStatus: "typed",
+      effects: [{ attribute: { name: "CritChance_Adder_Melee", guid: "CritChance_Adder_Melee-guid" }, operation: "Add", change: "lasting",
+        target: "character", format: "Percentage", levels: [0.02, 0.04, 0.06] }],
+    });
+  });
+
+  it("keeps conditions and one-time changes, compacting the program path", () => {
+    // Blessed Arrows, game node 543522262: Mana on a bow hit.
+    const change = lasting("Mana", [8, 16, 24], { change: "instant", node: "impact_nodes.ChangeAttribute", valueFormat: "Normal",
+      condition: { status: "conditional", gates: [
+        { node: "impact_nodes.ForEachHitEvent", fields: ["tick"], settings: { index: 0, tick: 0 }, inputs: [] },
+        { node: "impact_nodes.HasWeaponCategoryType", fields: [], settings: { allowedCategories: ["RangedBow"] },
+          inputs: [{ runtime: { field: "weaponCategory", node: "impact_nodes.ForEachHitEvent" } }] },
+        { node: "impact_nodes.RandomBranchNode", fields: [], settings: {}, inputs: [{ configId: 3726022082, default: 1, provided: false }] },
+        { node: "impact_nodes.IsLess", fields: [], settings: {}, inputs: [{ configId: 7, provided: true }, { constant: "x::value", value: 0.30000001192092896 }] },
+      ] } });
+    const { effects } = buildEffects(node([change], { effects: [{ configId: 7, levels: [0.10000000149011612, 0.2, 0.3] }] }), 3);
+    expect(effects[0]).toMatchObject({ change: "instant", levels: [8, 16, 24] });
+    expect(effects[0].conditions).toEqual([
+      { node: "ForEachHitEvent", settings: { index: 0, tick: 0 } },
+      { node: "HasWeaponCategoryType", settings: { allowedCategories: ["RangedBow"] }, inputs: [{ runtime: "ForEachHitEvent.weaponCategory" }] },
+      { node: "RandomBranchNode", inputs: [{ config: 3726022082, default: 1 }] },
+      { node: "IsLess", inputs: [{ config: 7, levels: [0.1, 0.2, 0.3] }, { constant: 0.3 }] },
+    ]);
+  });
+
+  it("returns a value scaled by a character attribute as a per-level factor", () => {
+    // Life Essences, game node 1980671994: (3 per level) x (0 + 1 x Intelligence).
+    const change = lasting("Health_Max_Adder", undefined, { valueStatus: "derived", valueFormat: undefined, inputs: [
+      { configId: 168593383, derived: true, provided: true, via: ["impact_nodes.MulValues"] },
+      { configId: 3954229200, derived: true, provided: true, via: ["impact_nodes.MulValues"] },
+    ] });
+    const configs = [
+      { configId: 3954229200, levelsStatus: "scales-with-attribute", value: 0,
+        scaling: { factor: 1, function: "Linear", sourceEntity: "Root", input: attribute("Intelligence", "461946f8") } },
+      { configId: 168593383, levelsStatus: "per-level", levels: [3, 6, 9] },
+    ];
+    const { effects } = buildEffects(node([change], { effects: configs }), 3);
+    expect(effects[0]).toEqual({ attribute: { name: "Health_Max_Adder", guid: "Health_Max_Adder-guid" }, operation: "Add", change: "lasting",
+      target: "character", scaling: { attribute: { name: "Intelligence", guid: "461946f8" }, levels: [3, 6, 9] } });
+    // A non-zero base adds a constant part.
+    configs[0].value = 2;
+    expect(buildEffects(node([change], { effects: configs }), 3).effects[0]).toMatchObject({ levels: [6, 12, 18], scaling: { levels: [3, 6, 9] } });
+  });
+
+  it("keeps runtime-only values as their inputs, and lists what is not typed", () => {
+    // Absorb, game node 3576056527: Mana minus the damage taken.
+    const change = lasting("Mana", undefined, { operation: "Sub", valueStatus: "runtime", valueFormat: undefined,
+      inputs: [{ runtime: { field: "healthChange", node: "impact_nodes.ForEachHitEvent" } }] });
+    const result = buildEffects(node([change], { effectStatus: "partial", untyped: [
+      { kind: "action", node: "impact_nodes.SpawnEntity", reason: "r" }, { kind: "action", node: "impact_nodes.SpawnEntity", reason: "r" },
+      { kind: "unread-config", configIds: [5], inText: true, reason: "r" }] }), 3);
+    expect(result.effects[0]).toMatchObject({ operation: "Sub", inputs: [{ runtime: "ForEachHitEvent.healthChange" }] });
+    expect(result.effects[0].levels).toBeUndefined();
+    expect(result.untyped).toEqual([{ kind: "action", action: "SpawnEntity" }, { kind: "unread-config", configIds: [5] }]);
+    expect(buildEffects(node([], { effectStatus: "untyped", untyped: [{ kind: "no-program", configIds: [], reason: "r" }] }), 1))
+      .toEqual({ effectStatus: "untyped", untyped: [{ kind: "no-program" }] });
+  });
+
+  it("derives basic stats from always-on base attribute effects", () => {
+    const ranger = buildEffects(node([
+      lasting("Endurance_Base", [1, 2, 3], { attribute: attribute("Endurance_Base", "6bd1a147-1ea7-441e-8c6e-6f8b68dbcbfe") }),
+      lasting("Dexterity_Base", [1, 2, 3], { attribute: attribute("Dexterity_Base", "4be83310-d59c-4f6d-89dd-1e61e033db86") }),
+      lasting("Stamina_Recharge", [5, 10, 15]),
+    ]), 3);
+    expect(statsFromEffects(ranger.effects)).toEqual({ DEX: 1, ENDURANCE: 1 });
+    expect(statsFromEffects([])).toBeUndefined();
+    const uneven = structuredClone(ranger.effects);
+    uneven[0].levels = [1, 3, 4];
+    expect(() => statsFromEffects(uneven)).toThrow(/does not grow by level/);
+  });
+
+  it("refuses shapes it does not understand", () => {
+    expect(() => buildEffects(node([lasting("X", [1], { attribute: { name: "X", status: "unresolved" } })]), 1)).toThrow(/Unresolved effect attribute/);
+    expect(() => buildEffects(node([lasting("X", [1], { change: "sometimes" })]), 1)).toThrow(/Unknown effect change/);
+    expect(() => buildEffects(node([lasting("X", [1, 2])]), 3)).toThrow(/do not match the max level/);
+    expect(() => buildEffects({ gameNodeId: "1", attributeChanges: [] }, 1)).toThrow(/Missing effect data/);
+  });
+});
+
 describe("committed import compatibility", () => {
   const presentation = loadAuthoredPresentation();
   it("uses a stable content revision independent of object key order", () => {
@@ -134,7 +228,7 @@ describe("committed import compatibility", () => {
     expect(treeContentHash({ nodes: { a: 1 } })).not.toBe(treeContentHash({ nodes: { a: 2 } }));
     expect(runtime.treeVersion.contentHash).toMatch(/^[a-f0-9]{64}$/);
     expect(SKILL_TREE_CONTENT_HASH).toBe(runtime.treeVersion.contentHash);
-    expect(SKILL_TREE_GAME_BUILD).toBe("1267041");
+    expect(SKILL_TREE_GAME_BUILD).toBe("1321983");
     // release_1.0 has no update number; the app shows the game build instead.
     expect(SKILL_TREE_UPDATE).toBeUndefined();
     expect(isDifferentTreeVersion({})).toBe(false); // pre-versioned builds remain supported
@@ -207,16 +301,20 @@ describe("committed import compatibility", () => {
   });
   it.runIf(Boolean(process.env.SKILL_DATA_EXPORT))("reproduces all English and French levels with i18next and rejects graph drift", async () => {
     const source = JSON.parse(fs.readFileSync(process.env.SKILL_DATA_EXPORT, "utf8"));
-    const run = (data) => runImport({ data, mapping, previous: runtime, presentation, locales: { en: locale, fr: frLocale }, inputs });
+    const locales = Object.fromEntries(Object.keys(GAME_LOCALES).map((lang) => [lang,
+      JSON.parse(fs.readFileSync(new URL(`../packages/core/src/locales/${lang}/nodes.json`, import.meta.url), "utf8"))]));
+    const run = (data) => runImport({ data, mapping, previous: runtime, presentation, locales, inputs });
     const { report, candidate, nextMapping, blockers } = run(source);
     expect(blockers).toEqual([]);
     expect(candidate.treeVersion).toEqual(runtime.treeVersion);
     expect(nextMapping).toEqual(mapping);
     expect(report.unresolvedText).toEqual([]);
-    expect(report.retainedStats.map((entry) => entry.type)).toEqual(["RANGER"]);
-    expect(report.argumentExceptions.map((entry) => `${entry.type} ${entry.locale}`).sort()).toEqual(["FATAL_PRECISION Fr_Fr", "SHROUD_FILTER Fr_Fr"]);
+    expect(report.retainedStats).toEqual([]);
+    // Build 1321983 fixed French Fatal Precision; Shroud Filter still repeats an argument.
+    expect(report.argumentExceptions.map((entry) => `${entry.type} ${entry.locale}`).sort()).toEqual(["SHROUD_FILTER Fr_Fr"]);
+    for (const [type, metadata] of Object.entries(runtime.types)) expect(candidate.types[type].effects).toEqual(metadata.effects);
     const t = i18next.createInstance();
-    await t.init({ lng: "en", ns: ["nodes"], defaultNS: "nodes", resources: { en: { nodes: locale }, fr: { nodes: frLocale } },
+    await t.init({ lng: "en", ns: ["nodes"], defaultNS: "nodes", resources: Object.fromEntries(Object.entries(locales).map(([lang, nodes]) => [lang, { nodes }])),
       interpolation: { escapeValue: false }, initImmediate: false });
     const interpreted = new Map(source.interpreted.nodes.map((entry) => [entry.gameNodeId, entry]));
     for (const [lang, gameLocale] of Object.entries(GAME_LOCALES)) {

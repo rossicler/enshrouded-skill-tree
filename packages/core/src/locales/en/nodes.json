@@ -550,7 +550,7 @@
         "When equipped with a Melee weapon, you can perform a special attack by holding <b>{{gameValue1}}</b> during a jump.",
         "Crash Down deals 50% more weapon damage in a small blast radius and costs Stamina depending on weapon type used.",
         "<b>Cost:</b> {{gameValue2}} - {{gameValue3}} Stamina",
-        "<b>Block Breaker</b> <br/>This special attack fills a blocking enemy's <i>Stun Bar</i> twice as much when hit.."
+        "<b>Block Breaker</b> <br/>This special attack fills a blocking enemy's <i>Stun Bar</i> twice as much when hit."
       ]
     }
   },
@@ -699,8 +699,7 @@
     "game": {
       "name": "Counterstrike",
       "description": [
-        "After receiving damage, there is a <b>{{gameValue1}}</b> chance to reflect <b>{{gameValue2}}</b> of the damage back to the attacker as <b>Fire</b> damage.",
-        "This magical attack can trigger other skills."
+        "After receiving damage, there is a <b>{{gameValue1}}</b> chance to reflect <b>{{gameValue2}}</b> of the damage back to the attacker as <b>Fire</b> damage."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> chance and <b>{{gamePerLevelValue2}}</b> reflected damage per level"
     }
@@ -886,7 +885,8 @@
     "game": {
       "name": "Chain Hit",
       "description": [
-        "Critical Strikes with Magic weapons hit an additional random target within <b>15</b> meters for <b>5 Shock</b> damage per Intelligence. <br/>The initial target can be hit twice instead of chaining to another one."
+        "Critical Strikes with Wand and Staff attacks hit an additional random target within <b>15</b> meters for <b>5 Shock</b> damage per Intelligence.",
+        "The initial target can be hit twice instead of chaining to another one."
       ]
     }
   },
@@ -898,7 +898,7 @@
     "game": {
       "name": "Mass Destruction",
       "description": [
-        "Critical Strikes with Magic weapons deal <b>2 Shock</b> damage per Intelligence to all enemies within <b>{{gameValue1}}</b> meters of the target."
+        "Critical Strikes with Wand and Staff attacks deal <b>2 Shock</b> damage per Intelligence to all enemies within <b>{{gameValue1}}</b> meters of the target."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> meters range per level"
     }
@@ -2397,7 +2397,7 @@
       "description": [
         "When equipped with a Wand, you can perform a special attack by holding <b>{{gameValue1}}</b> during a jump.",
         "It fires a magical projectile that deals <b>50%</b> additional weapon damage in a small blast radius.",
-        "<b>Cost:</b> {{gameValue2}} Stamina"
+        "<b>Cost:</b> {{gameValue2}} Mana"
       ]
     }
   },

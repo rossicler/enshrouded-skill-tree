@@ -58,7 +58,7 @@
     "game": {
       "name": "Opportunité",
       "description": [
-        "Augmente le multiplicateur de dégâts des <b>Attaque impitoyables</b> de <b>{{gameValue1}}</b>."
+        "Augmente le multiplicateur de dégâts de l'<b>Attaque impitoyable</b> de <b>{{gameValue1}}</b>."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> dégâts par niveau"
     }
@@ -223,7 +223,7 @@
     "game": {
       "name": "Constitution",
       "description": [
-        "Augmente ton attribut Constitution de 1.",
+        "Augmente votre attribut Constitution de 1.",
         "Augmente la santé de {{gameValue1}} par point d'attribut."
       ]
     }
@@ -237,7 +237,7 @@
     "game": {
       "name": "Force",
       "description": [
-        "Augmente votre Force par 1.",
+        "Augmente votre Force de 1.",
         "Augmente les dégâts de mêlée de 5 % par point d'attribut."
       ]
     }
@@ -265,7 +265,7 @@
     "game": {
       "name": "Dextérité",
       "description": [
-        "Augmente votre Dextérité par 1.",
+        "Augmente votre Dextérité de 1.",
         "Augmente les dégâts de l'arc et de la dague de 5 % par point d'attribut."
       ]
     }
@@ -302,7 +302,7 @@
       "description": [
         "Effectuez une <b>Attaque furtive</b> en vous approchant furtivement d'un ennemi inattentif et en appuyant sur <b>{{gameValue1}}</b>.",
         "<b>Attaque furtive</b> inflige <b>+900 %</b> de dégâts augmentés.",
-        "Les baguettes, les bâtons et les arcs ne peuvent pas être utilisés pour les Attaque furtives."
+        "Les baguettes, les bâtons et les arcs ne permettent pas d'effectuer d'Attaque furtive."
       ]
     }
   },
@@ -317,7 +317,7 @@
       "description": [
         "Effectuez une <b>Attaque impitoyable</b> en appuyant sur <b>{{gameValue1}}</b> pour infliger <b>{{gameValue2}}</b> de dégâts sur un ennemi <b>surpassé</b>.",
         "<b>Surpuissance</b><br/>Attaquer des ennemis qui bloquent ou parer leurs attaques remplit leur <i>barre d’étourdissement</i> jusqu’à ce qu’ils deviennent <b>surpassés</b>.<br/>Les ennemis <b>surpassés</b> sont ouverts aux attaques impitoyables.",
-        "Les baguettes, bâtons et arcs ne font pas des Attaque impitoyables."
+        "Les baguettes, bâtons et arcs ne permettent pas de déclencher d'Attaque impitoyable."
       ]
     }
   },
@@ -345,7 +345,7 @@
       "<b>Coût :</b> 30 Mana"
     ],
     "game": {
-      "name": "Va-t'en !",
+      "name": "Va-t'en !",
       "description": [
         "Un coup de poing magique qui repousse et étourdit les ennemis touchés.",
         "Remplace vos attaques à mains nues tant que vous disposez du mana nécessaire",
@@ -390,7 +390,7 @@
     "game": {
       "name": "Martyr",
       "description": [
-        "Lorsque vous êtes tué(e) par un ennemi, tous les alliés situés dans un rayon de <b>30</b> mètres sont soignés de <b>50 %</b> de leurs points de vie maximum.",
+        "Lorsqu'un ennemi vous tue, tous les alliés situés dans un rayon de <b>30</b> mètres sont soignés de <b>50 %</b> de leurs points de vie maximum.",
         "De plus, ils reçoivent un buff <b>Bénédiction finale</b>, qui augmente leur Santé maximum de <b>100</b> pendant <b>15</b> minutes."
       ]
     }
@@ -446,7 +446,7 @@
     "game": {
       "name": "Attaque d'évasion",
       "description": [
-        "Lorsque vous êtes équipé(e) d’une arme de mêlée, en appuyant sur <b>{{gameValue1}}</b>, vous pouvez effectuer une Attaque d’évasion tout en vous échappant. <br/>Elle fonce sur l'ennemi et lui inflige <b>50 %</b> de dégâts d'arme supplémentaires.",
+        "Avec une arme de mêlée, en appuyant sur <b>{{gameValue1}}</b>, vous pouvez effectuer une Attaque d’évasion tout en vous échappant. <br/>Vous fonderez sur l'ennemi et lui infligerez <b>50 %</b> de dégâts d'arme supplémentaires.",
         "<b>Coût :</b> {{gameValue2}} points d’endurance",
         "<b>Briseur de bloc</b> <br/>Cette attaque spéciale multiplie par deux la <i>barre d'étourdissement</i> de l'ennemi lorsqu'il est touché."
       ]
@@ -531,7 +531,7 @@
     "game": {
       "name": "Tourbillon Crescendo",
       "description": [
-        "Quand vous êtes équipé(e) d’une arme à deux mains, déclenche une attaque tourbillonnante à la fin d'une chaîne d’attaques.",
+        "Avec une arme à deux mains, déclenchez une attaque tourbillonnante à la fin d'une chaîne d’attaques.",
         "<b>Coût :</b> {{gameValue1}} points d'endurance"
       ]
     }
@@ -547,7 +547,7 @@
     "game": {
       "name": "Attaque fracassante",
       "description": [
-        "Lorsque vous êtes équipé(e) d'une arme de mêlée, vous pouvez effectuer une attaque spéciale en maintenant <b>{{gameValue1}}</b> appuyé pendant un saut.",
+        "Avec une arme de mêlée, vous pouvez effectuer une attaque spéciale en maintenant <b>{{gameValue1}}</b> appuyé pendant un saut.",
         "Fracas inflige 50 % de dégâts d’arme supplémentaires dans un petit rayon et coûte de l’endurance en fonction de l’arme utilisée.",
         "<b>Coût :</b> {{gameValue2}} - {{gameValue3}} points d'endurance",
         "<b>Briseur de bloc</b> <br/>Cette attaque spéciale multiplie par deux la <i>barre d'étourdissement</i> de l'ennemi lorsqu'il est touché."
@@ -699,8 +699,7 @@
     "game": {
       "name": "Contre-attaque",
       "description": [
-        "Après avoir reçu des dégâts, il y a <b>{{gameValue1}}</b> de chances de renvoyer <b>{{gameValue2}}</b> de dégâts à l’attaquant en dégât de <b>feu</b>.",
-        "Cette attaque magique peut déclencher d'autres compétences."
+        "Après avoir subi des dégâts, il y a <b>{{gameValue1}}</b> de chances de renvoyer <b>{{gameValue2}}</b> de dégâts à l’attaquant en dégât de <b>feu</b>."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> chance et <b>{{gamePerLevelValue2}}</b> dégâts renvoyés par niveau"
     }
@@ -886,7 +885,8 @@
     "game": {
       "name": "Coups enchaînés",
       "description": [
-        "Les coups critiques portés avec des armes magiques touchent une cible aléatoire supplémentaire située dans un rayon de <b>15</b> mètres, lui infligeant <b>5 points de dégâts de choc</b> par point d'Intelligence. <br/>La cible initiale peut être touchée deux fois au lieu de passer à une autre cible."
+        "Les coups critiques portés avec une baguette ou un bâton touchent une cible aléatoire supplémentaire située dans un rayon de <b>15</b> mètres, lui infligeant <b>5 points de dégâts de choc</b> par intelligence.",
+        "La cible initiale peut être touchée deux fois au lieu de passer à une autre cible."
       ]
     }
   },
@@ -898,7 +898,7 @@
     "game": {
       "name": "Destruction de masse",
       "description": [
-        "Une attaque critique avec une arme magique inflige <b>2 dégâts de choc</b> par intelligence à tous les ennemis situés dans un rayon de <b>{{gameValue1}}</b> mètres de la cible."
+        "Une attaque critique avec une baguette ou un bâton inflige <b>2 dégâts de choc</b> par intelligence à tous les ennemis situés dans un rayon de <b>{{gameValue1}}</b> mètres de la cible."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> mètres par niveau"
     }
@@ -952,7 +952,7 @@
       "name": "Atténuation de Brume",
       "description": [
         "Infliger des dégâts avec une arme magique a <b>{{gameValue1}}</b> de chance de déclencher une petite explosion de feu qui restaure<b>{{gameValue2}}</b> secondes du <b>Temps dans la Brume </b> sur vous et vos alliés dans un rayon de <b>{{gameValue3}}</b> mètres.",
-        "<b>Temps dans le Brume</b><br/>Si ce temps est écoulé, la Brume vous consumera."
+        "<b>Temps dans la Brume</b><br/>Si ce temps est écoulé, la Brume vous consumera."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> chance par niveau"
     }
@@ -975,9 +975,9 @@
       "Augmente votre <b>Résistance à la Brume</b> de <b>{{value}}%</b>, ce qui réduit la quantité de dégâts de <b>Brume</b> subis."
     ],
     "game": {
-      "name": "Résistance au Brume",
+      "name": "Résistance à la Brume",
       "description": [
-        "Augmente votre <b>résistance au Shroud</b> de <b>{{gameValue1}}</b>, ce qui réduit la quantité des dégâts de <b>Shroud</b> subis."
+        "Augmente votre <b>résistance à la Brume</b> de <b>{{gameValue1}}</b>, ce qui réduit la quantité des dégâts de <b>Brume</b> subis."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> résistance par niveau"
     }
@@ -990,7 +990,7 @@
     "game": {
       "name": "Misère partagée",
       "description": [
-        "Lorsque vous subissez des dégâts de <b>Shroud</b>, tous les joueurs situés dans un rayon de <b>{{gameValue1}}</b> mètres reçoivent une augmentation de <b>{{gameValue2}}</b> de leur <b>résistance au Shroud</b> pendant <b>30</b> secondes."
+        "Lorsque vous subissez des dégâts de <b>Brume</b>, tous les joueurs situés dans un rayon de <b>{{gameValue1}}</b> mètres reçoivent une augmentation de <b>{{gameValue2}}</b> de leur <b>résistance à la Brume</b> pendant <b>30</b> secondes."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> mètres par niveau"
     }
@@ -1259,8 +1259,8 @@
     "game": {
       "name": "Purification",
       "description": [
-        "Tuer un ennemi infesté par le Brume à l'aide d'une hache à une ou deux mains, d’une massue, d’une épée ou d’une grande épée restaure <b>{{gameValue1}}</b> secondes du <b>Temps dans la Brume</b>.",
-        "<b>Temps dans le Brume</b><br/>Si ce temps est écoulé, la Brume vous consumera."
+        "Tuer un ennemi infesté par la Brume à l'aide d'une hache à une ou deux mains, d’une massue, d’une épée ou d’une grande épée restaure <b>{{gameValue1}}</b> secondes du <b>Temps dans la Brume</b>.",
+        "<b>Temps dans la Brume</b><br/>Si ce temps est écoulé, la Brume vous consumera."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> secondes par niveau"
     }
@@ -1388,7 +1388,7 @@
     "game": {
       "name": "Main lourde",
       "description": [
-        "Le remplissage des <i>barres d’étourdissement</i> ennemies est augmenté de <b>{{gameValue1}}</b> lorsque vous attaquez des ennemis précédemment bloqués avec des armes de mêlée.",
+        "Le remplissage des <i>barres d’étourdissement</i> ennemies est augmenté de <b>{{gameValue1}}</b> lorsque vous attaquez avec une arme de mêlée des ennemis en train de bloquer.",
         "<b>Surpuissance</b><br/>Attaquer des ennemis qui bloquent ou parer leurs attaques remplit leur <i>barre d’étourdissement</i> jusqu’à ce qu’ils deviennent <b>surpassés</b>.<br/>Les ennemis <b>surpassés</b> sont ouverts aux attaques impitoyables."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> effet par niveau"
@@ -1417,7 +1417,7 @@
     "game": {
       "name": "Attaque en coup vers le haut",
       "description": [
-        "Lorsque vous êtes équipé(e) d'une arme de mêlée, lancez une puissante attaque vers le haut pendant la phase ascendante de votre saut.",
+        "Avec une arme de mêlée, lancez une puissante attaque vers le haut pendant la phase ascendante de votre saut.",
         "Utilisez cette compétence pour réduire rapidement la distance qui vous sépare des ennemis <b>volants</b>.",
         "<b>Coût :</b> {{gameValue1}} points d'endurance"
       ]
@@ -1695,8 +1695,8 @@
     "game": {
       "name": "Flammes intérieures",
       "description": [
-        "<b>Temps dans le Brume</b> augmenté de <b>{{gameValue1}}</b>, permettant une exploration plus longue.",
-        "<b>Temps dans le Brume</b><br/>Si ce temps est écoulé, la Brume vous consumera."
+        "<b>Temps dans la Brume</b> augmenté de <b>{{gameValue1}}</b>, permettant une exploration plus longue.",
+        "<b>Temps dans la Brume</b><br/>Si ce temps est écoulé, la Brume vous consumera."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> par niveau"
     }
@@ -1767,7 +1767,7 @@
     "game": {
       "name": "Langue Vukah",
       "description": [
-        "Les <b>Vukah</b> dans un rayon de <b>50</b> mètres n'attaquent pas, sauf si les joueurs attaquent."
+        "Les <b>Vukah</b> dans un rayon de <b>50</b> mètres ne vous attaquent plus, sauf si vous les provoquez."
       ]
     }
   },
@@ -1781,7 +1781,7 @@
       "name": "Esprit calme",
       "description": [
         "Les <b>Animaux sauvages</b> dans un rayon de <b>50</b> mètres n'attaquent pas, sauf si les joueurs attaquent.",
-        "Sans effet sur les animaux corrompus par le Brume."
+        "Sans effet sur les animaux corrompus par la Brume."
       ]
     }
   },
@@ -1793,7 +1793,7 @@
     "game": {
       "name": "Maître des bêtes",
       "description": [
-        "Lorsque vous êtes visé(e) par une attaque, les <b>Animaux sauvages</b> dans un rayon de <b>50</b> mètres attaquent l'ennemi."
+        "Lorsqu'une attaque vous prend pour cible, les <b>Animaux sauvages</b> dans un rayon de <b>50</b> mètres attaquent l'ennemi."
       ]
     }
   },
@@ -1817,7 +1817,7 @@
     "game": {
       "name": "L’endurance de l' Flamme",
       "description": [
-        "Gagnez un point d’endurance tous les 2 niveaux de Flamme."
+        "Gagnez un point de résistance tous les 2 niveaux de Flamme."
       ]
     }
   },
@@ -1921,7 +1921,7 @@
     "game": {
       "name": "Coup de pied",
       "description": [
-        "Lorsque vous êtes équipé(e) d’une arme de mêlée, vous pouvez effectuer un coup de pied en attaquant tout en bloquant.",
+        "Avec une arme de mêlée, vous pouvez effectuer un coup de pied en attaquant tout en bloquant.",
         "Le coup de pied inflige de petits dégâts mais touche la cible avec une force massive et la repousse pour remplir la <i>barre d’étourdissement</i> des ennemis.",
         "La <i>barre d’étourdissement</i> augmente proportionnellement à la dextérité.<br/>La durée de l'étourdissement dépend de la taille de l'ennemi.",
         "<b>Surpuissance</b><br/>Attaquer des ennemis qui bloquent ou parer leurs attaques remplit leur <i>barre d’étourdissement</i> jusqu’à ce qu’ils deviennent <b>surpassés</b>.<br/>Les ennemis <b>surpassés</b> sont ouverts aux attaques impitoyables."
@@ -2088,7 +2088,7 @@
     "game": {
       "name": "Lames venimeuses",
       "description": [
-        "Augmente la chance d’empoisonner les ennemis de <b>30 %</b> lors de l’utilisation de dagues avec l’avantage <b>Lames venimeuses</b>."
+        "Porte la chance d’empoisonner les ennemis à <b>30 %</b> lors de l’utilisation de dagues avec l’avantage <b>Lames venimeuses</b>."
       ]
     }
   },
@@ -2395,9 +2395,9 @@
     "game": {
       "name": "Attaque aérienne à la baguette",
       "description": [
-        "Lorsque vous êtes équipé(e) d'une baguette, vous pouvez effectuer une attaque spéciale en maintenant <b>{{gameValue1}}</b> appuyé pendant un saut.",
+        "Avec une baguette, vous pouvez effectuer une attaque spéciale en maintenant <b>{{gameValue1}}</b> appuyé pendant un saut.",
         "Elle lance un projectile magique qui inflige <b>50 %</b> de dégâts d’arme supplémentaires dans un petit rayon.",
-        "<b>Coût :</b> {{gameValue2}} points d'endurance"
+        "<b>Coût :</b> {{gameValue2}} mana."
       ]
     }
   },
@@ -2439,8 +2439,8 @@
     "game": {
       "name": "Instinct de survie",
       "description": [
-        "Tuer un ennemi infesté par le Brume à l'aide d’un arc ou d’une dague restaure <b>{{gameValue1}}</b> secondes du <b>Temps dans la Brume</b>.",
-        "<b>Temps dans le Brume</b><br/>Si ce temps est écoulé, la Brume vous consumera."
+        "Tuer un ennemi infesté par la Brume à l'aide d’un arc ou d’une dague restaure <b>{{gameValue1}}</b> secondes du <b>Temps dans la Brume</b>.",
+        "<b>Temps dans la Brume</b><br/>Si ce temps est écoulé, la Brume vous consumera."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> secondes par niveau"
     }
@@ -2458,8 +2458,8 @@
     "game": {
       "name": "Attaque d’évasion à la baguette",
       "description": [
-        "Lorsque vous êtes équipé(e) d’une baguette, en appuyant sur <b>{{gameValue1}}</b>, vous pouvez effectuer une Attaque d’évasion à la baguette tout en vous évadant.<br/> Elle lance un disque magique qui transperce les ennemis et leur inflige <b>50 %</b> de dégâts d'arme supplémentaires.",
-        "<b>Coût :</b> {{gameValue2}} mana"
+        "Avec une baguette, en appuyant sur <b>{{gameValue1}}</b>, vous pouvez effectuer une Attaque d’évasion à la baguette tout en vous évadant.<br/> Elle lance un disque magique qui transperce les ennemis et leur inflige <b>50 %</b> de dégâts d'arme supplémentaires.",
+        "<b>Coût :</b> {{gameValue2}} mana."
       ]
     }
   }

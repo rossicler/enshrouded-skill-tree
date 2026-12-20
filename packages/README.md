@@ -5,7 +5,7 @@ planner site at the repo root is built on them too.
 
 | Package | What it is | Where it runs |
 |---|---|---|
-| `@enshrouded/core` | Tree data and positions, unlock and refund rules, build codes, points, stats, skill text in the game's 15 languages, and search. Plain TypeScript: no React, no browser globals. | Server and client (also plain Node). |
+| `@enshrouded/core` | Tree data and positions, unlock and refund rules, build codes, points, stats, skill effects, skill text in the game's 15 languages, and search. Plain TypeScript: no React, no browser globals. | Server and client (also plain Node). |
 | `@enshrouded/react` | The SVG tree view (pan, zoom, tooltips, the planner's click rules), a card, hooks and panels for points, stats and search, and the game-styled UI kit. Also ships the art, sounds and Tailwind tokens. | Client only. Its entry is `"use client"`. |
 
 Both packages ship TypeScript source with no build step, so the host compiles
@@ -277,6 +277,61 @@ function), `parseSkillBuild` (a build from a JSON file), `BIOMES`,
 `MAX_PLAYER_LEVEL`, `MAX_FLAME_LEVEL`, and the tree itself as `SkillNodes`.
 Everything is exported from `packages/core/src/index.ts`. Skill text is HTML;
 sanitize it before rendering it yourself (the React package does).
+
+### Skill effects: totals for a stat engine
+
+`getTotalStats` covers the six basic attributes. Core also carries every
+skill's typed attribute effects, imported from the game's skill programs, so a
+host can add skill passives to its own stat totals:
+
+```ts
+import { getAlwaysOnEffectTotals, getSkillEffects, getUntypedSkillEffects } from "@enshrouded/core";
+
+// Veteran (node 42) at level 2, Life Essences (220) at 1, Ranger (126) at 2.
+const effects = getSkillEffects({ "42": 2, "220": 1, "126": 2 }, flameLevel); // SkillEffect[], in node ID order
+// effects[0]:
+// { nodeId: "42", type: "VETERAN", level: 2, attribute: { name: "CritChance_Adder_Melee", guid: "1b61…" },
+//   operation: "Add", change: "lasting", condition: "always", conditions: [], target: "character",
+//   format: "Percentage", value: 0.04 }
+
+// The character's attributes resolve the scaled effects (Life Essences: 3 × Intelligence).
+const { totals, unresolved } = getAlwaysOnEffectTotals(effects, { Intelligence: 40 });
+// totals: { CritChance_Adder_Melee: 0.04, Endurance_Base: 2, Dexterity_Base: 2, Stamina_Recharge: 10, Health_Max_Adder: 120 }
+// unresolved: [] (without { Intelligence } it would hold the Life Essences effect)
+
+const notTyped = getUntypedSkillEffects(selection); // skills whose effect is (partly) game code
+```
+
+- **Attribute keys** are the game's (`CritChance_Adder_Melee`,
+  `Health_Max_Adder`, `Stamina_Recharge`, `DamageSusceptibility_Fire`, …), with
+  the stable `guid` beside the readable `name`. They are the same keys as the
+  game's item data, so skill and gear effects add up per attribute. The scope
+  is in the name (`_Melee`, `Backstab`, `Against_Flying`). Values are in the
+  game's units: fractions for percentages (`format: "Percentage"`), seconds
+  for `Duration`.
+- **`operation`** is `Add`, `Sub`, `Mul`, `Div` or `Set`. The totals add `Add`
+  and subtract `Sub`; anything else is left in `unresolved`.
+- **`change`**: `lasting` holds while the skill is learned; `instant` is a
+  one-time change each time its conditions are met (Mana on a bow hit).
+- **`condition`**: `always`, or `conditional` with `conditions`, the program
+  path in order (`ForEachHitEvent`, `HasWeaponCategoryType` with its
+  `allowedCategories`, a `RandomBranchNode` chance whose input holds the chance
+  per level, …). `getAlwaysOnEffectTotals` counts only lasting, always-on
+  effects on the character (`target: "character"`).
+- **Scaled values**: an effect that grows with a character attribute has
+  `scaling: { attribute, factor }` and its value is `value + factor ×
+  attribute` (Life Essences: 3 × Intelligence per level). Core never guesses
+  the attribute: pass it to `getAlwaysOnEffectTotals`, or leave the effect in
+  `unresolved`. A value the game computes only at runtime (Absorb: the damage
+  taken) is `value: null` with its program `inputs`.
+- **Untyped effects**: many skills are game code (Miner, Thick Skin) or do
+  something other than change an attribute (buffs, spawns, damage).
+  `getUntypedSkillEffects(selection)` lists the selected ones with their status
+  (`partial` or `untyped`) and kinds; `getSkillEffectInfo(type)` gives one
+  type's status, stored effects and untyped list.
+- **Flame level**: `getSkillEffects` takes it so the signature stays stable,
+  but no skill program reads it today. The Flame-scaled skills are game code;
+  their attribute points are in `getTotalStats`.
 
 ### The card
 

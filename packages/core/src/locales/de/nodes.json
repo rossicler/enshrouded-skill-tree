@@ -23,7 +23,7 @@
       "description": [
         "Wenn du einen Zauberstab ausgerüstet hast, kannst du einen Spezialangriff ausführen, indem du <b>{{gameValue1}}</b> während eines Sprungs gedrückt hältst.",
         "Dabei wird ein magisches Projektil abgefeuert, das in einem kleinen Explosionsradius <b>50 %</b> zusätzlichen Waffenschaden verursacht.",
-        "<b>Kosten:</b> {{gameValue2}} Ausdauer"
+        "<b>Kosten:</b> {{gameValue2}} Mana"
       ]
     }
   },
@@ -280,7 +280,7 @@
   },
   "BLOOD_RAGE": {
     "game": {
-      "name": "Blutrausch",
+      "name": "Rage",
       "description": [
         "Wenn ein Gegner innerhalb von <b>{{gameValue1}}</b> Metern durch eine Nahkampfwaffe getötet wird, gerätst du in <b>Blutrausch</b>.",
         "<b>Blutrausch</b><br/>Erhöht den Schaden von Nahkampfwaffen um <b>{{gameValue2}}</b> für <b>10</b> Sekunden."
@@ -366,7 +366,7 @@
     "game": {
       "name": "Kettentreffer",
       "description": [
-        "Kritische Treffer mit magischen Waffen treffen ein zusätzliches zufälliges Ziel innerhalb von <b>15</b> Metern und verursachen <b>5 Schockschaden</b> pro Intelligenzpunkt. <br/>Das ursprüngliche Ziel kann zweimal getroffen werden, anstatt auf ein anderes überzuleiten."
+        "Kritische Treffer mit Magier- und Zauberstäben treffen ein zusätzliches zufälliges Ziel innerhalb von <b>15</b> Metern und verursachen <b>5 Schockschaden</b> pro Intelligenzpunkt. <br/>Das ursprüngliche Ziel kann zweimal getroffen werden, anstatt auf ein anderes überzuleiten."
       ]
     }
   },
@@ -391,8 +391,7 @@
     "game": {
       "name": "Gegenschlag",
       "description": [
-        "Nachdem du Schaden erlitten hast, gibt es eine <b>{{gameValue1}}</b> Chance <b>{{gameValue2}}</b> des Schadens als <b>Feuerschaden</b> auf den Angreifer zurückzuwerfen.",
-        "Dieser magische Angriff kann andere Fähigkeiten auslösen."
+        "Nachdem du Schaden erlitten hast, gibt es eine <b>{{gameValue1}}</b> Chance <b>{{gameValue2}}</b> des Schadens als <b>Feuerschaden</b> auf den Angreifer zurückzuwerfen."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> Chance und <b>{{gamePerLevelValue2}}</b> reflektierten Schaden pro Stufe"
     }
@@ -807,7 +806,7 @@
       "name": "Märtyrer",
       "description": [
         "Beim Tod durch Gegner werden alle Verbündeten im Umkreis von <b>30</b> Metern um <b>50 %</b> ihrer maximalen Gesundheit geheilt.",
-        "Außerdem erhalten sie den Buff <b>\"Letzter Segen\"</b>, der ihre maximale Gesundheit für <b>15</b> Minuten um <b>100</b> Punkte erhöht."
+        "Außerdem erhalten sie den Buff <b>„Letzter Segen“</b>, der ihre maximale Gesundheit für <b>15</b> Minuten um <b>100</b> Punkte erhöht."
       ]
     }
   },
@@ -824,7 +823,7 @@
     "game": {
       "name": "Massenvernichtung",
       "description": [
-        "Kritische Treffer mit magischen Waffen verursachen <b>2 Schockschaden</b> pro Intelligenz an allen Feinden innerhalb von <b>{{gameValue1}}</b> Metern um das Ziel herum."
+        "Kritische Treffer mit Magier- und Zauberstäben verursachen <b>2 Schockschaden</b> pro Intelligenz an allen Feinden innerhalb von <b>{{gameValue1}}</b> Metern um das Ziel herum."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> Meter Reichweite pro Stufe"
     }
@@ -914,7 +913,7 @@
     "game": {
       "name": "Gelegenheit",
       "description": [
-        "Erhöht den Schadensmultiplikator des <b>Gnadenloser Angriffs</b> um <b>{{gameValue1}}</b>."
+        "Erhöht den Schadensmultiplikator des Gnadenlosen Angriffs um <b>{{gameValue1}}</b>."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> Schaden pro Stufe"
     }
@@ -986,7 +985,7 @@
     "game": {
       "name": "Säuberung",
       "description": [
-        "Wenn du einen vom Miasma verdorbenen Gegner mit ein- oder zweihändigen Äxten, Keulen, Hammern oder Schwertern besiegst, stellst du <b>{{gameValue1}}</b> Sekunden <b>Miasma-Zeit</b> wieder her.",
+        "Wenn du einen vom Miasma verdorbenen Gegner mit ein- oder zweihändigen Äxten, Keulen, Hämmern oder Schwertern besiegst, stellst du <b>{{gameValue1}}</b> Sekunden <b>Miasma-Zeit</b> wieder her.",
         "<b>Zeit im Miasma</b><br/>Sollte diese Zeit ablaufen, wird das Miasma dich verzehren."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> Sekunden pro Stufe"
@@ -1598,7 +1597,7 @@
   },
   "WHIRLWIND_CRESCENDO": {
     "game": {
-      "name": "Wirbelwind Crescendo",
+      "name": "Wirbelwind-Crescendo",
       "description": [
         "Wenn du mit einer Zweihandwaffe ausgerüstet bist, löst du am Ende einer Angriffskette einen Wirbelangriff aus.",
         "<b>Kosten:</b> {{gameValue1}} Ausdauer"

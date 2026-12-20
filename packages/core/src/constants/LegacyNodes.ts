@@ -1,5 +1,6 @@
 import type { NodeStatsType } from "./Stats";
 import type { PositionedNode } from "../utils/nodePosition";
+import type { SkillEffectData, SkillEffectStatus, UntypedSkillEffect } from "../effects";
 
 export type Node = PositionedNode & {
   id: string;
@@ -32,6 +33,11 @@ export type NodeTypeMetadata = GameValues & {
   color: string;
   cost: number;
   stats?: NodeStatsType;
+  // Typed attribute effects from the game's skill program (generated); read
+  // them through getSkillEffects / getSkillEffectInfo.
+  effectStatus?: SkillEffectStatus;
+  effects?: SkillEffectData[];
+  untyped?: UntypedSkillEffect[];
   // Points gained for every two levels of the Flame.
   flameStats?: NodeStatsType;
   maxLevel?: number;
@@ -1729,10 +1735,7 @@ const authoredPresentation: AuthoredPresentation = {
       ],
       color: "green",
       cost: 2,
-      stats: {
-        DEX: 1,
-        ENDURANCE: 1,
-      },
+      // DEX and ENDURANCE per level come from the game's effects (gameSkillData.json).
       maxLevel: 3,
       perLevel: {
         value: 1,

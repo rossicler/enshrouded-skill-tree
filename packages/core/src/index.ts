@@ -1,7 +1,7 @@
 // @enshrouded/core: the Enshrouded skill tree as plain TypeScript. Tree data
 // and positions, unlock and refund rules, build codes, points, stats, skill
-// text and search. No React and no browser globals, so it runs on a server,
-// in a browser or in plain Node.
+// effects, skill text and search. No React and no browser globals, so it runs
+// on a server, in a browser or in plain Node.
 
 // Tree data and presentation
 export {
@@ -82,6 +82,27 @@ export { BasicStats } from "./constants/Stats";
 export type { StatsType, NodeStatsType } from "./constants/Stats";
 export { getStatsFromSkills, getStatsFromFlameAltar, sumStats, getTotalStats } from "./utils/stats";
 export type { StatTotals } from "./utils/stats";
+
+// Skill effects (typed attribute changes from the game's skill programs)
+export {
+  getSkillEffects,
+  getAlwaysOnEffectTotals,
+  getSkillEffectInfo,
+  getUntypedSkillEffects,
+} from "./effects";
+export type {
+  SkillAttribute,
+  SkillEffect,
+  SkillEffectData,
+  SkillEffectOperation,
+  SkillEffectChange,
+  SkillEffectGate,
+  SkillEffectInput,
+  SkillEffectStatus,
+  SkillEffectTotals,
+  SkillEffectInfo,
+  UntypedSkillEffect,
+} from "./effects";
 
 // Skill text
 export {

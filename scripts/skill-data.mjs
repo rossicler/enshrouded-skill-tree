@@ -93,11 +93,16 @@ export function normalizeMapping(mapping) {
   return { nodes: mapping.nodes, retired: mapping.retired ?? {} };
 }
 
+// Export schemas the importer reads. 1.2.0 adds each node's typed attribute
+// effects; a 1.1.0 export has none, so it cannot replace an import that has them.
+export const SCHEMA_VERSIONS = ["1.1.0", "1.2.0"];
+export const EFFECTS_SCHEMA = "1.2.0";
+
 // Validate the export's shape and index its graph. Links are directed in the
 // game data; adjacency here is undirected, matching how unlocking works.
 export function parseExport(data) {
-  if (data.schemaVersion !== "1.1.0" || !Array.isArray(data.issues) || data.issues.length || data.raw.trees.length !== 1 || !data.provenance?.gameBuild) {
-    throw new Error("Expected one validated schema 1.1.0 skill tree");
+  if (!SCHEMA_VERSIONS.includes(data.schemaVersion) || !Array.isArray(data.issues) || data.issues.length || data.raw.trees.length !== 1 || !data.provenance?.gameBuild) {
+    throw new Error(`Expected one validated skill tree (schema ${SCHEMA_VERSIONS.join(" or ")})`);
   }
   const raw = data.raw.trees[0].data;
   const allIds = new Set(raw.nodes.map((node) => String(node.id.value)));
@@ -339,6 +344,139 @@ const STAT_KEYS = {
   "64810163-59a0-4b55-82b9-5bb6290b22d7": "STR",
 };
 
+// Effect values are float32 widened to float64 (0.019999999552965164); six
+// significant digits restore the designers' numbers (0.02).
+export const roundEffectValue = (value) => {
+  if (!Number.isFinite(value)) throw new Error("Non-finite effect value");
+  return Number(value.toPrecision(6));
+};
+const roundIfNumber = (value) => typeof value === "number" ? roundEffectValue(value) : value;
+const shortNode = (node) => String(node).replace(/^impact_nodes\./, "");
+const CHARACTER_ENTITIES = ["impact_nodes.GetRoot", "impact_nodes.GetParent"];
+const OPERATIONS = ["Add", "Sub", "Mul", "Div"];
+
+// One program input in compact form: a config (with its per-level values when
+// the node provides them), a constant, a character attribute read at runtime,
+// or a runtime field of an event node. `via` names the nodes combining it.
+function compactInput(input, configLevels) {
+  let compact;
+  if ("configId" in input) {
+    compact = { config: input.configId };
+    if (input.provided) {
+      const levels = configLevels(input.configId);
+      if (levels) compact.levels = levels;
+    } else if ("default" in input) compact.default = roundIfNumber(input.default);
+  } else if ("constant" in input) compact = { constant: roundIfNumber(input.value) };
+  else if (input.runtime?.attribute?.name) compact = { attribute: input.runtime.attribute.name };
+  else if (input.runtime?.field && input.runtime.node) compact = { runtime: `${shortNode(input.runtime.node)}.${input.runtime.field}` };
+  else throw new Error(`Unsupported effect input ${JSON.stringify(input)}`);
+  if (input.via?.length) compact.via = input.via.map(shortNode);
+  return compact;
+}
+
+// A value computed from several inputs multiplied together (MulValues): per-level
+// configs and constants, and at most one character attribute (a config scaled by
+// an attribute of the character, or the attribute read at runtime). Returns
+// per-level `levels` and/or `scaling` (attribute and per-level factor), or
+// undefined when the value only exists at runtime.
+function productValue(inputs, configEffect, maxLevel) {
+  if (!inputs.length || inputs.some((input) => inputs.length > 1 && JSON.stringify(input.via) !== JSON.stringify(["impact_nodes.MulValues"]))) return undefined;
+  // product: the per-level factors; term: the one attribute input, base + scale * attribute.
+  let product = Array(maxLevel).fill(1), term;
+  const times = (values) => { product = product.map((value, i) => value * values[values.length === 1 ? 0 : i]); };
+  for (const input of inputs) {
+    const effect = "configId" in input && input.provided ? configEffect(input.configId) : undefined;
+    if (Array.isArray(effect?.levels) && effect.levels.every(Number.isFinite) && [1, maxLevel].includes(effect.levels.length)) times(effect.levels);
+    else if (effect?.levelsStatus === "scales-with-attribute" && effect.scaling?.function === "Linear" && effect.scaling.sourceEntity === "Root"
+      && Number.isFinite(effect.scaling.factor) && Number.isFinite(effect.value) && effect.scaling.input?.status === "resolved" && !term) {
+      term = { attribute: effect.scaling.input, base: effect.value, scale: effect.scaling.factor };
+    } else if (!("configId" in input) && "constant" in input && Number.isFinite(input.value)) times([input.value]);
+    else if (input.runtime?.node === "impact_nodes.FetchAttribute" && input.runtime.attribute?.status === "resolved" && !term) {
+      term = { attribute: input.runtime.attribute, base: 0, scale: 1 };
+    } else return undefined;
+  }
+  if (!term) return { levels: product.map(roundEffectValue) };
+  // product * (base + scale * attribute) = product * base + (product * scale) * attribute
+  return {
+    ...(term.base ? { levels: product.map((value) => roundEffectValue(value * term.base)) } : {}),
+    scaling: { attribute: { name: term.attribute.name, guid: term.attribute.guid }, levels: product.map((value) => roundEffectValue(value * term.scale)) },
+  };
+}
+
+const UNTYPED_DETAIL = { action: (entry) => ({ action: shortNode(entry.node) }),
+  "no-program": (entry) => entry.configIds?.length ? { configIds: entry.configIds } : {},
+  "unread-config": (entry) => entry.configIds?.length ? { configIds: entry.configIds } : {} };
+
+// A node's typed attribute effects (export schema 1.2.0 `attributeChanges`),
+// compact and rounded, plus its effect status and what is not typed. Throws on
+// shapes the app does not understand, so they are reviewed before applying.
+export function buildEffects(interpreted, maxLevel) {
+  if (typeof interpreted.effectStatus !== "string" || !Array.isArray(interpreted.attributeChanges) || !Array.isArray(interpreted.untyped)) {
+    throw new Error(`Missing effect data for ${interpreted.gameNodeId}`);
+  }
+  const configEffect = (configId) => (interpreted.effects ?? []).find((effect) => effect.configId === configId);
+  const configLevels = (configId) => {
+    const levels = configEffect(configId)?.levels;
+    return Array.isArray(levels) && levels.every(Number.isFinite) ? levels.map(roundEffectValue) : undefined;
+  };
+  const effects = interpreted.attributeChanges.map((change) => {
+    const where = `${interpreted.gameNodeId} ${change.attribute?.name}`;
+    if (change.attribute?.status !== "resolved" || !change.attribute.name || !change.attribute.guid) throw new Error(`Unresolved effect attribute: ${where}`);
+    const operation = change.operation ?? (change.node === "impact_nodes.SetAttribute" ? "Set" : undefined);
+    if (!OPERATIONS.includes(operation) && operation !== "Set") throw new Error(`Unknown effect operation ${change.operation}: ${where}`);
+    if (!["lasting", "instant"].includes(change.change)) throw new Error(`Unknown effect change ${change.change}: ${where}`);
+    if (!["always", "conditional"].includes(change.condition?.status)) throw new Error(`Unknown effect condition: ${where}`);
+    if (!change.entity?.node) throw new Error(`Effect without a target: ${where}`);
+    const effect = {
+      attribute: { name: change.attribute.name, guid: change.attribute.guid },
+      operation,
+      change: change.change,
+      target: CHARACTER_ENTITIES.includes(change.entity.node) ? "character" : `${shortNode(change.entity.node)}.${change.entity.field}`,
+      ...(change.valueFormat ? { format: change.valueFormat } : {}),
+    };
+    if (["levels", "program-constant"].includes(change.valueStatus)) {
+      if (!Array.isArray(change.levels) || ![1, maxLevel].includes(change.levels.length)) throw new Error(`Effect levels do not match the max level: ${where}`);
+      effect.levels = Array.from({ length: maxLevel }, (_, i) => roundEffectValue(change.levels[change.levels.length === 1 ? 0 : i]));
+    } else {
+      const value = productValue(change.inputs ?? [], configEffect, maxLevel);
+      if (value) Object.assign(effect, value);
+      else effect.inputs = (change.inputs ?? []).map((input) => compactInput(input, configLevels));
+    }
+    if (change.condition.status === "conditional") {
+      effect.conditions = (change.condition.gates ?? []).map((gate) => ({
+        node: shortNode(gate.node),
+        ...(gate.settings && Object.keys(gate.settings).length ? { settings: gate.settings } : {}),
+        ...(gate.inputs?.length ? { inputs: gate.inputs.map((input) => compactInput(input, configLevels)) } : {}),
+      }));
+    }
+    return effect;
+  });
+  // What the export could not type, once per kind and detail.
+  const untyped = [...new Set(interpreted.untyped.map((entry) => JSON.stringify({ kind: entry.kind, ...(UNTYPED_DETAIL[entry.kind]?.(entry) ?? {}) })))]
+    .map((entry) => JSON.parse(entry));
+  return {
+    effectStatus: interpreted.effectStatus,
+    ...(effects.length ? { effects } : {}),
+    ...(untyped.length ? { untyped } : {}),
+  };
+}
+
+// Basic stats (CONS, DEX, ...) a skill raises while learned: always-on additions
+// to a basic attribute's base value, per purchased level. Undefined when none.
+export function statsFromEffects(effects = []) {
+  const stats = {};
+  for (const effect of effects) {
+    const stat = STAT_KEYS[effect.attribute.guid];
+    if (!stat || effect.change !== "lasting" || effect.conditions || effect.target !== "character") continue;
+    if (effect.operation !== "Add" || !effect.levels || effect.scaling) throw new Error(`Unsupported basic stat effect on ${effect.attribute.name}`);
+    if (effect.levels.some((value, i) => value !== roundEffectValue(effect.levels[0] * (i + 1)))) throw new Error(`Basic stat ${effect.attribute.name} does not grow by level`);
+    stats[stat] = (stats[stat] ?? 0) + effect.levels[0];
+  }
+  return Object.keys(stats).length ? sortedObject(stats, (a, b) => a.localeCompare(b)) : undefined;
+}
+const sameStats = (a, b) => JSON.stringify(a ? sortedObject(a, (x, y) => x.localeCompare(y)) : null)
+  === JSON.stringify(b ? sortedObject(b, (x, y) => x.localeCompare(y)) : null);
+
 // Compare an export with the checked mapping and the previous import, by
 // stable game ID. Never throws for structural differences: they are reported,
 // proposed as decisions, and gated on explicit approval.
@@ -515,7 +653,8 @@ export function buildCandidate(data, parsed, nextMapping, previous, presentation
   const rootById = new Map(roots.map((node) => [String(node.id.value), node]));
   const languages = Object.keys(formats);
   if (languages[0] !== DEFAULT_LOCALE) throw new Error(`The ${DEFAULT_LOCALE} format must come first`);
-  const candidate = { schemaVersion: "1.0.0", provenance: data.provenance, transform: { center, scale }, nodes: {}, edges: [], retired: {}, types: {},
+  // Runtime schema 1.1.0 adds each type's typed effects (effectStatus, effects, untyped).
+  const candidate = { schemaVersion: "1.1.0", provenance: data.provenance, transform: { center, scale }, nodes: {}, edges: [], retired: {}, types: {},
     text: Object.fromEntries(languages.map((lang) => [lang, {}])) };
   const textReport = { unresolvedText: [], retainedStats: [], changes: [], typeConflicts: [], nodeErrors: [], argumentExceptions: [] };
   const conflicted = new Set();
@@ -528,17 +667,26 @@ export function buildCandidate(data, parsed, nextMapping, previous, presentation
     const isNewType = !previous.types[type];
     const metadata = { cost: node.costs, maxLevel: interpreted.maxPurchasableLevel };
     try {
+      // Typed effects come with schema 1.2.0; older exports have none.
+      const effectData = data.schemaVersion === EFFECTS_SCHEMA ? buildEffects(interpreted, metadata.maxLevel) : undefined;
+      const effectStats = statsFromEffects(effectData?.effects);
       const attribute = node.configValues.simple.find((config) => config.variantType === "keen::impact::AttributeReferenceConfig" && STAT_KEYS[config.value.value]);
       if (node.type === "Attribute" && attribute) {
         const increment = node.configValues.simple.find((config) => config.variantType === "keen::impact::Sint32ImpactConfig" && config.value.configId.value === 168593383);
         if (!Number.isFinite(increment?.value.value) || node.configValues.scaled.length) throw new Error(`Unsupported attribute increment ${gameId}`);
         metadata.stats = { [STAT_KEYS[attribute.value.value]]: increment.value.value };
         if (!isNewType && JSON.stringify(original.stats) !== JSON.stringify(metadata.stats)) throw new Error(`Basic stat change needs review: ${gameId}`);
+        if (effectData && !sameStats(effectStats, metadata.stats)) throw new Error(`Attribute effect differs from its stat config: ${gameId}`);
+      } else if (effectStats) {
+        // A skill whose program raises basic attributes (Ranger: DEX and ENDURANCE per level).
+        metadata.stats = effectStats;
+        if (!isNewType && !sameStats(original.stats, effectStats)) throw new Error(`Basic stat change needs review: ${gameId}`);
       } else if (original.stats) {
         if (node.type === "Attribute") throw new Error(`Missing basic stat configuration: ${gameId}`);
         textReport.retainedStats.push({ appId, gameId, type, stats: original.stats, reason: "Effect-program stat contribution remains app-owned" });
       }
       if (!Number.isInteger(metadata.cost) || metadata.cost < 0 || !Number.isInteger(metadata.maxLevel) || metadata.maxLevel < 1) throw new Error(`Invalid cost/levels for ${gameId}`);
+      Object.assign(metadata, effectData);
     } catch (error) {
       textReport.nodeErrors.push({ appId, gameId, type, reason: error.message });
       continue;
@@ -630,6 +778,9 @@ export function runImport({ data, mapping, previous, presentation, locales, inpu
   plan.report.inputLabels = Object.entries(inputs).map(([id, key]) => ({ id, action: actionNames[id] ?? null, labelKey: key,
     labels: Object.fromEntries(languages.map((lang) => [lang, formats[lang].inputLabels[id] ?? null])) }));
   const blockers = [...plan.blockers];
+  if (data.schemaVersion !== EFFECTS_SCHEMA && Object.values(previous.types).some((type) => type.effectStatus)) {
+    blockers.push(`Schema ${data.schemaVersion} exports carry no skill effects; export with schema ${EFFECTS_SCHEMA} to keep them`);
+  }
   if (textReport.unresolvedText.length) blockers.push("Unresolved text prevents applying this import; see report.json");
   if (textReport.typeConflicts.length) blockers.push("Shared types diverged; add retype decisions (see typeConflicts)");
   for (const error of textReport.nodeErrors) blockers.push(`${error.reason} (app ${error.appId})`);

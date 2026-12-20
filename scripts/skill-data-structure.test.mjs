@@ -68,6 +68,47 @@ describe("structural import: unchanged tree", () => {
   it("turns one-way game links into adjacency usable from either side", () => {
     expectBidirectional(treeOf(result));
   });
+
+  it("reproduces every type's effects, effect status and basic stats", () => {
+    for (const [type, metadata] of Object.entries(runtime.types)) {
+      const next = result.candidate.types[type];
+      expect({ type, effectStatus: next.effectStatus, effects: next.effects, untyped: next.untyped, stats: next.stats })
+        .toEqual({ type, effectStatus: metadata.effectStatus, effects: metadata.effects, untyped: metadata.untyped, stats: metadata.stats });
+    }
+    expect(result.report.retainedStats).toEqual([]);
+  });
+});
+
+describe("skill effects", () => {
+  const rangerGameId = gameIdOf(Object.keys(runtime.nodes).find((id) => runtime.nodes[id].type === "RANGER"));
+  const rangerOf = (data) => data.interpreted.nodes.find((node) => node.gameNodeId === rangerGameId);
+
+  it("refuses an export without effects once the tree has them", () => {
+    const older = fresh();
+    older.schemaVersion = "1.1.0";
+    const result = run(older);
+    expect(result.blockers).toEqual(["Schema 1.1.0 exports carry no skill effects; export with schema 1.2.0 to keep them"]);
+    expect(result.candidate.types.VETERAN.effects).toBeUndefined();
+  });
+
+  it("takes basic stats from always-on base attribute effects, and reviews a change", () => {
+    const data = fresh();
+    for (const change of rangerOf(data).attributeChanges.filter((entry) => entry.attribute.name === "Dexterity_Base")) {
+      change.levels = [2, 4, 6];
+    }
+    const result = run(data);
+    expect(result.report.nodeErrors).toEqual([expect.objectContaining({ type: "RANGER", reason: `Basic stat change needs review: ${rangerGameId}` })]);
+    expect(result.blockers.some((blocker) => blocker.startsWith("Basic stat change needs review"))).toBe(true);
+  });
+
+  it("refuses effects it cannot read", () => {
+    const data = fresh();
+    rangerOf(data).attributeChanges[0].operation = "Pow";
+    expect(run(data).report.nodeErrors).toEqual([expect.objectContaining({ type: "RANGER", reason: expect.stringMatching(/Unknown effect operation Pow/) })]);
+    const missing = fresh();
+    delete rangerOf(missing).effectStatus;
+    expect(run(missing).report.nodeErrors).toEqual([expect.objectContaining({ type: "RANGER", reason: `Missing effect data for ${rangerGameId}` })]);
+  });
 });
 
 describe("structural import: additions", () => {
@@ -127,8 +168,9 @@ describe("structural import: additions", () => {
   });
 
   it("reuses an existing type when the name matches", () => {
+    const strengthId = Object.keys(runtime.nodes).find((id) => runtime.nodes[id].type === "ATTR_STR");
     const strength = addNode(fresh(), { gameId: newGameId, name: "Strength", frenchName: frLocale.ATTR_STR.game?.name ?? frLocale.ATTR_STR.name,
-      near: neighbor, neighbors: [neighbor] });
+      near: neighbor, neighbors: [neighbor], like: gameIdOf(strengthId) });
     const preview = run(strength);
     expect(preview.proposal.add[newGameId].type).toBe("ATTR_STR");
     expect(run(strength, approve(preview)).blockers).toEqual([]);

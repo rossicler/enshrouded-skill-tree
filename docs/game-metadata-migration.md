@@ -27,8 +27,9 @@ skill costs, level behavior or graph adjacency were changed.
 
 ## Metadata adapter (implemented)
 
-The toolkit exports schema 1.1.0 JSON with raw resources, interpreted text
-templates in every game locale, typed effects and provenance. Do not replace this app's nodes with
+The toolkit exports schema 1.2.0 JSON with raw resources, interpreted text
+templates in every game locale, typed effects and provenance (see Skill
+effects below; the importer still reads 1.1.0, which has no effects). Do not replace this app's nodes with
 export-order IDs: existing saved/shared builds depend on the current IDs.
 
 Run from this repository with a validated export from enshrouded-tools.
@@ -109,7 +110,8 @@ The keys are `GameplayAction` enum values, which a game update can renumber:
 1.0 (build 1267041) inserted `AreaLoot` at 18, so the mapping was moved by enum
 name (SpecialAbility 19, Block 71, Jump 73) and the UI field `weaponSkill`
 became `specialAbility` with the same text. Check the report's enum names, not
-just its IDs, after each update.
+just its IDs, after each update. Build 1321983 inserted an action before
+`RangedCombatArm`, so Eagle Eye's ready-weapon label moved from 117 to 118.
 
 A translation whose arguments differ from English (not merely reordered) is
 unresolved and blocks apply, except the checked `ARGUMENT_EXCEPTIONS`: the
@@ -131,11 +133,15 @@ line also shows the level-1 value (3 s), not the 2 s increment. Build 1267041
 Balancing IDs 0/1/2 resolve Health/Mana/Stamina per attribute point. Unknown
 formats, sources, IDs and placeholder mismatches prevent applying an import.
 
-One explicit compatibility exception remains in the report:
-
-- Ranger retains its authored DEX/ENDURANCE contribution; its effect program
-  is not decoded into a stat calculation. Other non-basic combat effects are
-  not added to the stat totals.
+Basic stats (`stats`, the six attributes the site's stats panel totals) come
+from the game: Attribute nodes from their attribute config, and any other
+skill from its always-on effects on a basic attribute's base value
+(`Dexterity_Base`, ...), which must grow linearly by level. Ranger was the one
+hand-typed exception (DEX and ENDURANCE +1 per level); since schema 1.2.0 its
+program is typed, so its stats are imported like the rest. A changed basic
+stat on an existing type blocks apply ("Basic stat change needs review").
+The six Flame-scaled skills (`flameStats`, such as Thick Skin) have no
+program and stay authored.
 
 Frost used to keep its authored text because time configs were unsupported;
 it now has game text in every app locale. The
@@ -147,6 +153,65 @@ hand. Build 1267041 (1.0) added nine skills (app IDs 223-231), rewired edges,
 moved nodes and changed costs and one max level (Mass Destruction 3 -> 1). Its
 existing icons are pixel-identical to the committed PNGs; only the three new
 active skills' icons were copied in, under their app type keys.
+Build 1321983 changed no structure, positions, costs or levels: only text
+and values (Aerial Wand Attack costs 40 Mana instead of 25 Stamina, Wand
+Evasion Attack 30 instead of 50; Chain Hit and Mass Destruction now name Wand
+and Staff attacks; Counterstrike and Crash Down Attack text fixes; more
+translation updates, mostly French, Turkish, Traditional Chinese and
+Ukrainian; the Thai seconds abbreviation), plus the typed effects. French
+Fatal Precision no longer needs its argument exception.
+
+## Skill effects (implemented)
+
+Export schema 1.2.0 adds what each skill's impact program does: its
+`attributeChanges` (attribute, operation, per-level values, lasting or
+one-time, always or behind conditions), the configs they read, what could not
+be typed (`untyped`) and an `effectStatus`. The import stores them per node
+type in `gameSkillData.json` (runtime schema 1.1.0), next to the type's costs
+and values, so nodes sharing a type must agree (a difference is a type
+conflict):
+
+```json
+"VETERAN": {
+  "effectStatus": "typed",
+  "effects": [{ "attribute": { "name": "CritChance_Adder_Melee", "guid": "1b61182f-..." },
+    "operation": "Add", "change": "lasting", "target": "character",
+    "format": "Percentage", "levels": [0.02, 0.04, 0.06] }]
+}
+```
+
+- Values are float32 in the game (0.019999999552965164) and are rounded to six
+  significant digits (`roundEffectValue`). `levels[L - 1]` is the value at
+  purchased level L; a constant is repeated for every level.
+- A value multiplied from several inputs (`MulValues`) is resolved where it
+  can be: per-level configs and constants give `levels`; one character
+  attribute among them gives `scaling: { attribute, levels }`, the per-level
+  factor of that attribute (Life Essences, Athlete and Veiled Vigor: 3 per level
+  times Intelligence, Strength or Dexterity; Battle Heal: 1% per level of max
+  Health). Anything else keeps its compact program `inputs` and has no value.
+- Conditional effects keep their program path as `conditions` (node, settings
+  and compact inputs: a config with its per-level values or default, a
+  constant, an attribute, or an event field).
+- `target` is `character` for the player (the program's root or parent
+  entity), else the event entity changed (`ForEachHitEvent.weaponEntity` for
+  weapon Durability, `ForEachPlayerInRange.entityId` for Soul Leech).
+- `untyped` lists each kind once (`no-program`, `active-skill`, `action` with
+  the action node, `no-attribute-change`, `unread-config`), without the
+  export's reasons. Attribute names and GUIDs are the export's; a new
+  attribute needs no app change.
+- An effect the importer cannot read (an unknown operation or change, an
+  unresolved attribute, levels that do not match the max level) is a node
+  error and blocks apply. A schema 1.1.0 export is refused once the tree has
+  effects, so an older export cannot drop them.
+
+Core's `getSkillEffects(selection, flameLevel)` returns the effects of a
+selection at its levels, `getAlwaysOnEffectTotals` sums the lasting,
+unconditional ones per attribute, and `getUntypedSkillEffects` /
+`getSkillEffectInfo` list what is not typed (`packages/core/src/effects.ts`,
+documented in `packages/README.md`). No program reads the Flame level, so the
+Flame level argument is unused for now. `scripts/fixtures/synthetic-export.mjs`
+writes the stored effects back as export fields, and the structure test
+checks that an import reproduces them.
 
 ## Skill point budget (implemented)
 

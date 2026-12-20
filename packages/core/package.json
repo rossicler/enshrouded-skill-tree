@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "GPL-3.0-or-later",
-  "description": "Enshrouded skill tree data, rules, build codes, points, stats, skill text and search, as plain TypeScript.",
+  "description": "Enshrouded skill tree data, rules, build codes, points, stats, skill effects, skill text and search, as plain TypeScript.",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "exports": {

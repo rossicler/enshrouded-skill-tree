@@ -23,7 +23,7 @@
       "description": [
         "Al equiparte con una varita, puedes realizar un ataque especial si mantienes <b>{{gameValue1}}</b> mientras saltas.",
         "Dispara un proyectil mágico que inflige un <b>50 %</b> más de daño de arma en un pequeño radio de explosión.",
-        "<b>Coste:</b> {{gameValue2}} de vigor"
+        "<b>Coste:</b> {{gameValue2}} de maná"
       ]
     }
   },
@@ -200,7 +200,7 @@
     "game": {
       "name": "Curación en combate",
       "description": [
-        "Los golpes críticos con armas cuerpo a cuerpo restablecen un <b>{{gameValue1}}</b> % de tu salud máxima."
+        "Los golpes críticos con armas cuerpo a cuerpo restablecen un <b>{{gameValue1}}</b> de tu salud máxima."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> de salud máxima por nivel"
     }
@@ -366,7 +366,8 @@
     "game": {
       "name": "Ataque en cadena",
       "description": [
-        "Los ataques críticos con armas mágicas golpearán a otro enemigo que esté en un radio de <b>15</b> metros, infligiéndole <b>5 de daño eléctrico</b> por cada punto de inteligencia. <br/>El objetivo inicial puede recibir un segundo impacto en vez de que el ataque salte a otro objetivo."
+        "Los ataques críticos con varitas y varas golpearán a otro enemigo aleatorio que esté en un radio de <b>15</b> metros, infligiéndole <b>5 de daño eléctrico</b> por cada punto de inteligencia.",
+        "El objetivo inicial puede recibir un segundo impacto en vez de que el ataque salte a otro objetivo."
       ]
     }
   },
@@ -391,8 +392,7 @@
     "game": {
       "name": "Contraataque",
       "description": [
-        "Tras recibir daño, hay un <b>{{gameValue1}}</b> de posibilidades de reflejar un <b>{{gameValue2}}</b> del daño al atacante como daño de <b>fuego</b>.",
-        "Este ataque mágico puede activar otras habilidades."
+        "Tras recibir daño, hay un <b>{{gameValue1}}</b> de posibilidades de reflejar un <b>{{gameValue2}}</b> del daño al atacante como daño de <b>fuego</b>."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> de posibilidades y <b>{{gamePerLevelValue2}}</b> de daño reflejado por nivel"
     }
@@ -404,7 +404,7 @@
         "Al equiparte con un arma cuerpo a cuerpo, puedes realizar un ataque especial si mantienes <b>{{gameValue1}}</b> mientras saltas.",
         "Impacto descendente inflige un 50 % más de daño de arma en un pequeño radio de explosión y su coste de vigor depende del tipo de arma usada.",
         "<b>Coste:</b> {{gameValue2}} - {{gameValue3}} de vigor",
-        "<b>Rompebloqueos</b> <br/>Este ataque especial rellena el doble la <i>barra de aturdimiento</i> de un enemigo al golpearlo.."
+        "<b>Rompebloqueos</b> <br/>Este ataque especial rellena el doble la <i>barra de aturdimiento</i> de un enemigo al golpearlo."
       ]
     }
   },
@@ -517,7 +517,7 @@
     "game": {
       "name": "Parpadeo de emergencia",
       "description": [
-        "Puedes teletransportarte hacia un enemigo mientras estás aturdido. Al hacerlo, saldrás de dicho estado."
+        "Puedes teletransportarte hacia un enemigo mientras sufres aturdimiento. Al hacerlo, saldrás de dicho estado."
       ]
     }
   },
@@ -542,7 +542,7 @@
     "game": {
       "name": "Ataque evasivo",
       "description": [
-        "Cuando estás equipado con un arma cuerpo a cuerpo, puedes realizar un ataque de evasión pulsando <b>{{gameValue1}}</b> mientras esquivas. <br/>Corres hacia el enemigo e infliges un <b>50 %</b> más de daño de arma.",
+        "Cuando llevas equipada un arma cuerpo a cuerpo, puedes realizar un ataque de evasión pulsando <b>{{gameValue1}}</b> mientras esquivas. <br/>Correrás hacia el enemigo e infligirás un <b>50 %</b> más de daño de arma.",
         "<b>Coste:</b> {{gameValue2}} de vigor",
         "<b>Rompebloqueos</b> <br/>Este ataque especial rellena el doble la <i>barra de aturdimiento</i> de un enemigo al golpearlo."
       ]
@@ -824,7 +824,7 @@
     "game": {
       "name": "Destrucción masiva",
       "description": [
-        "Los ataques críticos con armas mágicas infligen <b>2 de daño eléctrico</b> por cada punto de inteligencia a los enemigos en un radio de <b>{{gameValue1}}</b> metros del objetivo."
+        "Los ataques críticos con varitas y varas infligen <b>2 de daño eléctrico</b> por cada punto de inteligencia a los enemigos en un radio de <b>{{gameValue1}}</b> metros del objetivo."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> metros de distancia por nivel"
     }

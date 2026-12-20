@@ -23,7 +23,7 @@
       "description": [
         "Quando usar uma Varinha, você pode realizar um ataque especial segurando <b>{{gameValue1}}</b> durante um pulo.",
         "Isso dispara um projétil mágico que causa <b>50%</b> de dano de arma adicional em uma pequena área de explosão.",
-        "<b>Custo:</b> {{gameValue2}} de Vigor"
+        "<b>Custo:</b> {{gameValue2}} de Mana"
       ]
     }
   },
@@ -366,7 +366,8 @@
     "game": {
       "name": "Acerto em Cadeia",
       "description": [
-        "Golpes Críticos com Armas Mágicas acertarão automaticamente um inimigo aleatório dentro de <b>15</b> metros com <b>5</b> de dano de Eletricidade por Inteligência. <br/>O primeiro alvo pode ser atingido duas vezes em vez de encadear com outro inimigo."
+        "Golpes Críticos com varinha e cajado acertarão um inimigo aleatório adicional dentro de <b>15</b> metros com <b>5 de Dano de Eletricidade</b> por ponto de Inteligência.",
+        "O primeiro alvo pode ser atingido duas vezes em vez de encadear com outro inimigo."
       ]
     }
   },
@@ -391,8 +392,7 @@
     "game": {
       "name": "Contra-Ataque",
       "description": [
-        "Depois de receber o dano, há <b>{{gameValue1}}</b> de chance de refletir <b>{{gameValue2}}</b> do dano para o agressor como dano de <b>Fogo</b>.",
-        "Este ataque mágico pode desencadear outras habilidades."
+        "Depois de receber o dano, há <b>{{gameValue1}}</b> de chance de refletir <b>{{gameValue2}}</b> do dano para o agressor como dano de <b>Fogo</b>."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> de chance e <b>{{gamePerLevelValue2}}</b> de dano refletido por nível"
     }
@@ -542,7 +542,7 @@
     "game": {
       "name": "Ataque Evasivo",
       "description": [
-        "Quando usar uma Arma Corpo a Corpo, você pode pressionar <b>{{gameValue1}}</b> para executar um Ataque Evasivo.<br/>Ele lança você em direção ao inimigo e causa <b>50%</b> de dano de arma adicional.",
+        "Quando usar uma Arma Corpo a Corpo, você pode pressionar <b>{{gameValue1}}</b> para executar um Ataque Evasivo.<br/>Você avançará em direção ao inimigo e causará <b>50%</b> de dano de arma adicional.",
         "<b>Custo:</b> {{gameValue2}} de Vigor",
         "<b>Fura Bloqueio</b> <br/>Este ataque especial enche o dobro da <i>Barra de Atordoamento</i> quando acertar um inimigo que estiver bloqueando."
       ]
@@ -824,7 +824,7 @@
     "game": {
       "name": "Destruição em Massa",
       "description": [
-        "Golpes Críticos com Armas Mágicas causam <b>2 de Dano de Eletricidade</b> por ponto de Inteligência a todos os inimigos dentro de <b>{{gameValue1}}</b> metros do alvo."
+        "Golpes Críticos com varinha e cajado causam <b>2 de Dano de Eletricidade</b> por ponto de Inteligência a todos os inimigos dentro de <b>{{gameValue1}}</b> metros do alvo."
       ],
       "perLevelLabel": "<b>{{gamePerLevelValue1}}</b> metros de alcance por nível"
     }
@@ -1148,7 +1148,7 @@
   },
   "SHROUD_RESISTANCE": {
     "game": {
-      "name": "Resistência a Mortalha ",
+      "name": "Resistência a Mortalha",
       "description": [
         "Aumenta sua <b>Resistência contra a Mortalha</b> em <b>{{gameValue1}}</b>, reduzindo o dano de <b>Mortalha</b> recebido."
       ],
